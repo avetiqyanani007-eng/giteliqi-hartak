@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Նախադասությունների դետեկտիվ</title>
+<style>
+:root{--bg:#fbf7f2;--fg:#1f1b3a;--mut:#6d6888;--card:#ffffff;--line:#e7e1f3;--ok:#16a37f;--no:#e5484d;--c:#5b5bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16132b;--fg:#f3f0ff;--mut:#a9a3c9;--card:#1f1a3d;--line:#352d63;--ok:#3ddbb0;--no:#ff7a80}}
+:root[data-theme="dark"]{--bg:#16132b;--fg:#f3f0ff;--mut:#a9a3c9;--card:#1f1a3d;--line:#352d63;--ok:#3ddbb0;--no:#ff7a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:color-mix(in srgb,var(--pb,#5b5bd6) 16%,#16132b)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--fg);background:var(--pb,var(--bg));font:17px/1.55 "Noto Sans Armenian",system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .4s}
+main{max-width:660px;margin:0 auto;padding:30px 18px 56px;position:relative;z-index:1}
+.card{position:relative;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:22px;padding:24px;box-shadow:0 10px 30px color-mix(in srgb,var(--c) 14%,transparent);animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:34px 22px}
+.lens{font-size:68px;display:inline-block;cursor:pointer;animation:sw 3s ease-in-out infinite;transition:transform .5s}
+@keyframes sw{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.08)}}
+h1{font-size:28px;line-height:1.2;margin:8px 0 6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.stages{display:grid;gap:8px;text-align:left;margin:0 0 22px}
+.st{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--sc) 13%,var(--card));border:1px solid color-mix(in srgb,var(--sc) 30%,var(--line));font-size:15px}
+.st b{margin-left:auto;color:var(--sc);white-space:nowrap}
+.btn{font:inherit;font-weight:700;color:#fff;background:var(--c);border:0;border-radius:14px;padding:13px 28px;cursor:pointer;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}
+.pill{font:inherit;font-size:14px;border:0;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c);border-radius:99px;padding:4px 13px;font-weight:700}
+#jb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:10;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:8px;width:0;transition:width .4s}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:3px 13px;margin-bottom:12px}
+.prompt{color:var(--mut);margin:0 0 6px;font-size:15px}
+.q{font-size:21px;font-weight:700;margin:0 0 18px;line-height:1.5}
+mark{background:color-mix(in srgb,var(--c) 28%,transparent);color:inherit;border-radius:6px;padding:0 4px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:13px 15px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:all .15s}
+.opt i{font-style:normal;flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c)}
+.opt:hover:not(:disabled){border-color:var(--c);transform:translateX(3px)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card));animation:pop .4s}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card));animation:sh .4s}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;font-size:15px;color:var(--mut)}
+.fb b{color:var(--fg)}
+.fb .btn{margin-top:14px}
+.center{text-align:center}
+.emo{font-size:60px}
+.big{font-size:58px;font-weight:800;color:var(--c);margin:4px 0}
+.stars{font-size:32px;letter-spacing:4px}
+.rows{display:grid;gap:8px;margin:18px 0 22px;text-align:left}
+.fly{position:fixed;font-size:26px;pointer-events:none;animation:fl 1s ease-out forwards;z-index:9}
+@keyframes fl{to{transform:translate(var(--dx),-160px) rotate(40deg);opacity:0}}
+.deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.deco span{position:absolute;font-size:46px;opacity:.55;animation:fl2 6s ease-in-out infinite}
+.deco b{position:absolute;border-radius:50%;background:var(--c);opacity:.13}
+@keyframes fl2{50%{transform:translateY(-14px) rotate(8deg)}}
+.stamp{position:absolute;top:-13px;right:16px;background:var(--c);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;padding:4px 12px;border-radius:8px;transform:rotate(4deg)}
+.tip{display:flex;gap:12px;align-items:center;margin-top:18px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--card));font-size:14px;color:var(--mut)}
+.tip span{font-size:28px}
+.clue{position:absolute;font-size:24px;opacity:.42;cursor:pointer;border:0;background:none;padding:0;transition:all .2s;z-index:2}
+.clue:hover{opacity:1;transform:scale(1.5) rotate(14deg)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#1f1b3a;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;text-align:center;max-width:90%;opacity:0;pointer-events:none;transition:all .3s;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(20,16,40,.55);display:grid;place-items:center;z-index:30;padding:18px}
+.modal .card{max-width:540px;width:100%;max-height:85vh;overflow:auto}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ci{padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--card));font-size:14px}
+.ci.no{opacity:.5;filter:grayscale(1)}
+</style>
+</head>
+<body>
+<div class="deco" id="deco"></div>
+<button class="pill" id="jb"></button>
+<div class="toast" id="ts"></div>
+<main><div id="app"></div></main>
+<script>
+var SC=["#5b5bd6","#0fa3a3","#f59e0b","#ec4899","#8b5cf6"];
+var SE=["🔍","🔗","⚖️","🧩","🕵️"];
+var ST=["Ճանաչիր նախադասությունը","Գտիր կապը","Ճիշտ կամ սխալ","Լրացրու բացը","Վերջին դետեկտիվը"];
+var SD=["Որոշիր՝ նախադասությունը համադասակա՞ն է, թե՞ ստորադասական։","Գտիր շաղկապը, որը կապում է նախադասության մասերը։","Ստուգիր քերականական պնդումների ճշմարտացիությունը։","Նախադասության մեջ շաղկապը կորել է։ Գտիր այն։","Վերլուծիր երկու նախադասություն երեք քայլով։"];
+var SP=[1,1,1,2,1];
+var TIPS=["Համադասական նախադասության մասերը ինքնուրույն են, իրար վրա չեն կախված։","Ստորադասականում կա գլխավոր և երկրորդական (կախյալ) մաս։","«Որովհետև», «եթե», «որ», «երբ»՝ ստորադասական շաղկապներ են։","«Եվ», «իսկ», «բայց»՝ համադասական շաղկապներ են։","Ուշադիր կարդա նախադասությունը՝ ամեն ստորակետ կարևոր է։","Հարցրու՝ արդյո՞ք մի մասը կախված է մյուսից։"];
+var DE=[["🔍","🧐","📜","🗝️","✨","🔎"],["🔗","🧵","⛓️","🪢","✨","🔗"],["⚖️","✅","❓","🎯","✨","⚖️"],["🧩","✏️","🧱","🛠️","✨","🧩"],["🕵️","🔦","📖","🏆","✨","🕵️"]];
+var POS=[[3,8],[86,10],[5,46],[88,50],[8,84],[84,86]];
+var PAL=[["#ffe3ec","#d6336c"],["#dff3e4","#2f9e63"],["#e0ecff","#3b6fd8"],["#fff1cf","#c97f00"],["#ece2ff","#7c4dd6"],["#ffe6d5","#e0652b"],["#d9f4f2","#0f9b94"],["#f1f6c8","#6f8c0a"]];
+var CL=[["🦊","Աղվես","Պոչը կոխեց հետևի ոտքերի արանքը և փախավ։"],["🐴","Ձի","Գիշերվա ցողը թափվում էր ձիու վրա։"],["❄️","Ձյուն","Կրակոցից ծառի ճյուղերից ձյուն թափվեց։"],["🔥","Օջախ","Պառավը վառում էր օջախը։"],["🐄","Կով","Կովերը ջրի գնալիս շլանում էին արևի լույսից։"],["🌸","Ծաղկաթափ","Այգում ծաղկաթափ էին ծառերը։"],["🦌","Պախրա","Պախրան եղջյուրներով ծառի ճյուղերը դեն էր հրում։"],["🛏️","Վերմակ","Ես նորից փաթաթվեցի վերմակի մեջ։"],["🏫","Դպրոց","Նրա փոքր քույրը սովորում է դպրոցում։"],["🐕","Շուն","Նրա հաչոցն այլևս ահավոր արձագանք չուներ։"]];
+var T=["Համադասական","Ստորադասական","Պարզ նախադասություն"],TF=["Ճիշտ","Սխալ"];
+var POOL=["և","բայց","կամ","իսկ","որ","երբ","թե","որպեսզի","եթե","որովհետև"];
+var S=[
+["Ես մտրակի ծայրով զարկում էի ծառերի տերևներին, պոկում տերևները կամ թափահարում ծառի կախ ընկած ճյուղերը, և գիշերվա ցողը անձրևի նման թափվում էր ձիու վրա, ինձ վրա։",0,"և"],
+["Ես նորից փաթաթվեցի վերմակի մեջ, ոտքերս կախեցի տաք մոխրի վրա, և քնի ու երազի սահմանում օրորվեց անիրական աշխարհը։",0,"և"],
+["Նրա հաչոցն այլևս ահավոր արձագանք չուներ, և ոչ էլ կախված ժայռերն էին տձև։",0,"և"],
+["Աշոտը մարագից քթոցով դարման էր կրում, պառավը վառում էր օջախը կամ լվանում ընթրիքի ձավարը։",0,""],
+["Կրակոցից ծառի ճղներից ձյուն թափվեց, բայց իմ վառողը չխանձեց ոչ մի աղվեսի մորթի։",0,"բայց"],
+["Վրա վազեցինք, աղվեսն ատամները կրճտացրեց, պոչը կոխեց հետևի ոտքերի արանքը և փախավ։",0,"և"],
+["Գյուղի փողոցներից արևը գոլորշիացնում էր աղբաջուրը, կովերը ջրի գնալիս շլանում էին արևի լույսից, մնչում էին արջառները, հոտոտում, դեսուդեն վազում և ոտքերով փորում թաց գետինը։",0,""],
+["Այգում խաղաղություն էր, ծաղկաթափ էին ծառերը և բողբոջների փոխարեն նշմարվում էին կանաչ ու մանրիկ պտուղները։",0,"և"],
+["Ինձ թվաց, թե պախրան եղջյուրներով ծառի ճյուղերը դեն է հրում, որպեսզի չոր տերևներ հանի ձյունի տակից։",1,"թե"],
+["Որքան մեծ եղավ իմ ուրախությունը, երբ մյուս օրն իմացա, որ նրա փոքր քույրը սովորում է դպրոցում։",1,"երբ"],
+["Ես նկատեցի, թե ինչպես կարմրեց նրա դեմքը։",1,"թե ինչպես"],
+["Երևում էր, որ լիզել էր վերքի արյունը։",1,"որ"],
+["Հիշում եմ, որ մի անգամ էլ, երբ բացատն անցանք և իջնում էինք գյուղի կալերի վրա, ետ նայեցի։",1,"որ"]];
+var X1=S[10][0],X2=S[4][0];
+var Q,MAX,mx,i,sc,ans,streak,best,per,lc=0,tt,found=[],bd=[];
+try{var z=JSON.parse(localStorage.getItem("ld")||"{}");found=z.f||[];bd=z.b||[]}catch(e){}
+function save(){try{localStorage.setItem("ld",JSON.stringify({f:found,b:bd}))}catch(e){}}
+var app=document.getElementById("app"),root=document.documentElement,jb=document.getElementById("jb");
+function sh(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function opts(c,t){var d=sh(POOL.filter(function(x){return x!==c&&t.indexOf(x)<0})).slice(0,3),o=sh([c].concat(d));return[o,o.indexOf(c)]}
+function hl(t,c){if(!c)return t;var p=t.indexOf(" "+c+" ");if(p<0)return t;return t.slice(0,p+1)+"<mark>"+c+"</mark>"+t.slice(p+1+c.length)}
+function build(){
+Q=[];
+function ex(j){var s=S[j],c=s[2];return s[1]?"Ստորադասական է․ երկրորդական մասը կախված է գլխավորից՝ «"+c+"» շաղկապով։":"Համադասական է․ մասերը համազոր են"+(c?" և կապված են «"+c+"» շաղկապով։":", դրանք կապված են ստորակետով, շաղկապ չկա։")}
+sh([0,1,2,3,4,5,6,7,8,9,10,11,12]).forEach(function(j){Q.push({s:0,t:S[j][0],h:"Ի՞նչ նախադասություն է։",o:T,a:S[j][1],p:1,e:ex(j),c:S[j][2]})});
+sh([0,1,2,8,10]).forEach(function(j){var s=S[j],r=opts(s[2],s[0]);Q.push({s:1,t:s[0],h:"Ո՞ր շաղկապն է կապում մասերը։",o:r[0],a:r[1],p:1,e:ex(j),c:s[2]})});
+[["Համադասական նախադասության մասերը քերականորեն համազոր են։",0,"Ճիշտ է։ Մասերից ոչ մեկը մյուսից կախված չէ։"],
+["Ստորադասական նախադասության մասերը միշտ համազոր են։",1,"Սխալ է։ Երկրորդական մասը կախված է գլխավորից։"],
+["«Որովհետև» բառը կարող է կապել ստորադասական նախադասության մասերը։",0,"Ճիշտ է։ Դա ստորադասական շաղկապ է։"],
+["«Եվ» շաղկապը կարող է կապել համադասական նախադասության մասերը։",0,"Ճիշտ է։ Դա համադասական կապակցական շաղկապ է։"],
+["«Աշոտը մարագից դարման էր կրում, պառավը վառում էր օջախը» նախադասության մասերի միջև շաղկապ չկա, այսինքն՝ այն ստորադասական է։",1,"Սխալ է։ Մասերը համազոր են, կապված են միայն ստորակետով. դա համադասական նախադասություն է։"]].forEach(function(x){Q.push({s:2,t:x[0],h:"Պնդումը ճի՞շտ է։",o:TF,a:x[1],p:1,e:x[2],fix:1})});
+sh([4,7,11,12]).forEach(function(j){var s=S[j],k=" "+s[2]+" ",p=s[0].indexOf(k),r=opts(s[2],s[0]);Q.push({s:3,t:s[0].slice(0,p)+" ____ "+s[0].slice(p+k.length),full:s[0],h:"Ո՞ր շաղկապն է պակասում։",o:r[0],a:r[1],p:2,e:ex(j),c:s[2]})});
+Q.push({s:4,t:X1,h:"Նախադասություն 1 · Քայլ 1․ Որոշիր տեսակը։",o:T,a:1,p:1,e:"Երկրորդական մասը կախված է գլխավորից՝ «թե ինչպես» շաղկապով։"});
+Q.push({s:4,t:X1,h:"Նախադասություն 1 · Քայլ 2․ Գտիր մասերը։",o:["Գլխավոր՝ «Ես նկատեցի», երկրորդական՝ «թե ինչպես կարմրեց նրա դեմքը»","Գլխավոր՝ «թե ինչպես կարմրեց նրա դեմքը», երկրորդական՝ «Ես նկատեցի»","Երկու համազոր մաս՝ «Ես նկատեցի» և «թե ինչպես կարմրեց նրա դեմքը»","Նախադասությունը մեկ մասից է"],a:0,p:1,e:"Գլխավորն ինքնուրույն է, երկրորդականը՝ նրանից կախված։"});
+Q.push({s:4,t:X1,h:"Նախադասություն 1 · Քայլ 3․ Բացատրիր կետադրությունը։",o:["Գլխավոր և երկրորդական մասերը բաժանվում են ստորակետով","Ստորակետ չի դրվում","Ստորակետը դրվում է «թե»-ից հետո","Մասերը բաժանվում են միայն վերջակետով"],a:0,p:1,e:"Ստորակետը դրվում է գլխավոր և երկրորդական մասերի միջև։"});
+Q.push({s:4,t:X2,h:"Նախադասություն 2 · Քայլ 1․ Որոշիր տեսակը։",o:T,a:0,p:1,e:"Երկու մասերը համազոր են՝ կապված «բայց» շաղկապով։"});
+Q.push({s:4,t:X2,h:"Նախադասություն 2 · Քայլ 2․ Գտիր մասերը։",o:["Երկու համազոր մաս՝ «Կրակոցից ծառի ճղներից ձյուն թափվեց» և «իմ վառողը չխանձեց ոչ մի աղվեսի մորթի»","Գլխավոր՝ «Կրակոցից ծառի ճղներից ձյուն թափվեց», երկրորդական՝ «իմ վառողը չխանձեց ոչ մի աղվեսի մորթի»","Գլխավոր՝ «իմ վառողը չխանձեց ոչ մի աղվեսի մորթի», երկրորդական՝ «Կրակոցից ծառի ճղներից ձյուն թափվեց»","Նախադասությունը մեկ մասից է"],a:0,p:1,e:"Մասերից ոչ մեկը մյուսից կախված չէ՝ դրանք համազոր են։"});
+Q.push({s:4,t:X2,h:"Նախադասություն 2 · Քայլ 3․ Բացատրիր կետադրությունը։",o:["«Բայց» շաղկապից առաջ դրվում է ստորակետ","Ստորակետ չի դրվում","Ստորակետը դրվում է «բայց»-ից հետո","Մասերը բաժանվում են միայն վերջակետով"],a:0,p:1,e:"«Բայց» շաղկապից առաջ միշտ ստորակետ է դրվում։"});
+mx=[0,0,0,0,0];MAX=0;Q.forEach(function(q){mx[q.s]+=q.p;MAX+=q.p});
+}
+function col(n){var p=PAL[n%PAL.length];root.style.setProperty("--pb",p[0]);root.style.setProperty("--c",p[1])}
+function deco(s){var h='<b style="left:-60px;top:12%;width:220px;height:220px"></b><b style="right:-80px;top:55%;width:280px;height:280px"></b><b style="left:30%;bottom:-90px;width:200px;height:200px"></b>';DE[s].forEach(function(e,n){h+='<span style="left:'+POS[n][0]+'%;top:'+POS[n][1]+'%;animation-delay:-'+n+'s">'+e+'</span>'});document.getElementById("deco").innerHTML=h}
+function toast(m){var t=document.getElementById("ts");t.innerHTML=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3400)}
+function award(n){if(bd.indexOf(n)<0){bd.push(n);save();setTimeout(function(){toast("🎖️ Նոր մեդալ՝ "+n)},1500)}}
+function jbu(){jb.textContent="🗂️ "+found.length+"/"+CL.length}
+function jour(){
+var m=document.createElement("div");m.className="modal";
+var h='<div class="card"><h1>🗂️ Դետեկտիվի օրագիր</h1><p class="sub">Հետքերը թաքնված են հարցերի քարտերի եզրերին։ Գտիր բոլոր '+CL.length+'-ը։</p><div class="cg">';
+CL.forEach(function(c,k){var f=found.indexOf(k)>=0;h+='<div class="ci'+(f?'':' no')+'"><b>'+(f?c[0]+' '+c[1]:'❔ ???')+'</b><br>'+(f?c[2]:'Դեռ չգտնված։')+'</div>'});
+h+='</div><p class="sub" style="margin-top:14px">Մեդալներ՝ '+(bd.length?bd.join(" · "):'դեռ չկան')+'</p><div class="center"><button class="btn" id="cl">Փակել</button></div></div>';
+m.innerHTML=h;document.body.appendChild(m);
+m.onclick=function(e){if(e.target===m||e.target.id==="cl")m.remove()};
+}
+jb.onclick=jour;
+function fly(el){
+var r=el.getBoundingClientRect();
+["🎉","⭐","✨","🎊","💡"].forEach(function(e,n){var f=document.createElement("span");f.className="fly";f.textContent=e;f.style.left=(r.left+r.width*(n+1)/6)+"px";f.style.top=r.top+"px";f.style.setProperty("--dx",(n-2)*28+"px");document.body.appendChild(f);setTimeout(function(){f.remove()},1000)});
+}
+function nextClue(){for(var k=0;k<CL.length;k++){var c=(i+k)%CL.length;if(found.indexOf(c)<0)return c}return -1}
+function collect(c,el){
+found.push(c);save();fly(el);el.remove();jbu();
+toast("🔍 Նոր հետք՝ "+CL[c][0]+" "+CL[c][1]+"<br><small>"+CL[c][2]+"</small>");
+if(found.length==1)award("🔍 Առաջին հետք");
+if(found.length==CL.length)award("🏅 Աղվեսի որսորդ");
+}
+function start(){
+build();i=0;sc=0;streak=0;best=0;per=[0,0,0,0,0];col(0);deco(4);jbu();
+var h='<div class="card hero"><div class="lens" id="lens">🔎</div><h1>Նախադասությունների դետեկտիվ</h1><p class="sub">Համադասական և ստորադասական նախադասություններ. գտիր գաղտնիքը, կետադրիր ճիշտ։ Հարցերի քարտերի եզրերին թաքնված են հետքեր՝ գտիր բոլորը ✨</p><div class="stages">';
+ST.forEach(function(n,s){h+='<div class="st" style="--sc:'+SC[s]+'"><span>'+SE[s]+'</span>'+n+'<b>'+SP[s]+' մվ.</b></div>'});
+h+='</div><button class="btn" id="go">Սկսել խաղը →</button></div>';
+app.innerHTML=h;
+document.getElementById("go").onclick=function(){intro(0)};
+document.getElementById("lens").onclick=function(){lc++;this.style.animation="none";this.style.transform="scale(1.3) rotate("+lc*72+"deg)";if(lc==5){toast("🔎 Խոշորացույցը փայլեց։ Դետեկտիվը ուշադիր է։");award("🔎 Խոշորացույցի վարպետ")}};
+}
+function intro(s){
+col(i);deco(s);
+app.innerHTML='<div class="card center"><div class="emo">'+SE[s]+'</div><span class="chip">'+(s+1)+'-ին փուլ</span><h1>'+ST[s]+'</h1><p class="sub">'+SD[s]+'<br>Յուրաքանչյուր ճիշտ պատասխան՝ '+SP[s]+' միավոր։</p><button class="btn" id="go">Գնացինք →</button></div>';
+document.getElementById("go").onclick=show;
+}
+function show(){
+if(i>=Q.length)return end();
+var q=Q[i];ans=false;col(i);deco(q.s);
+var idx=q.o.map(function(_,k){return k});if(!q.fix)idx=sh(idx);
+var ci=nextClue();
+var h='<div class="top"><span class="pill">'+SE[q.s]+' Հարց '+(i+1)+' / '+Q.length+'</span><span class="pill">'+(streak>1?'🔥 '+streak+' · ':'')+'⭐ '+sc+'</span></div><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div>';
+h+='<div class="card"><div class="stamp">ԴԵՊՔ №'+(i+1<10?'0':'')+(i+1)+'</div>'+(ci>=0?'<button class="clue" data-c="'+ci+'" style="'+(i%2?'left':'right')+':-13px;top:'+(18+(i*37)%58)+'%">'+CL[ci][0]+'</button>':'')+'<span class="chip">'+ST[q.s]+' · '+q.p+' մվ.</span><p class="prompt">'+q.h+'</p><p class="q">'+q.t+'</p><div class="opts">';
+idx.forEach(function(k,n){h+='<button class="opt" data-k="'+k+'"><i>'+"ԱԲԳԴ"[n]+'</i>'+q.o[k]+'</button>'});
+h+='</div><div class="tip"><span>'+SE[q.s]+'</span>'+TIPS[i%TIPS.length]+'</div><div class="fb" id="fb"></div></div>';
+app.innerHTML=h;
+Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(+b.dataset.k,b)}});
+var cb=app.querySelector(".clue");if(cb)cb.onclick=function(){collect(+cb.dataset.c,cb)};
+}
+function pick(k,btn){
+if(ans)return;ans=true;var q=Q[i],ok=k===q.a;
+if(ok){sc+=q.p;per[q.s]+=q.p;streak++;if(streak>best)best=streak;fly(btn);if(streak==5)award("⚡ Հնգյակ")}else streak=0;
+Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){var v=+b.dataset.k;b.disabled=true;if(v===q.a)b.classList.add("ok");else if(v===k)b.classList.add("no")});
+if(q.c)app.querySelector(".q").innerHTML=hl(q.full||q.t,q.c);
+var last=i==Q.length-1,nxt=!last&&Q[i+1].s!==q.s;
+if((last||nxt)&&per[q.s]==mx[q.s])award("🧠 Անսխալ փուլ №"+(q.s+1));
+document.getElementById("fb").innerHTML='<b>'+(ok?'✅ Ճիշտ է՝ +'+q.p+' մվ.'+(streak>2?' 🔥 Շարք՝ '+streak:''):'❌ Սխալ է։ Դետեկտիվը չհանձնվեց։')+'</b> '+q.e+'<br><button class="btn" id="nx">'+(last?'Տեսնել արդյունքը':'Հաջորդը →')+'</button>';
+document.getElementById("nx").onclick=function(){i++;nxt?intro(Q[i].s):show()};
+}
+function end(){
+col(6);deco(4);var r=sc/MAX,n=r>=.9?3:r>=.6?2:1;
+var rank=r>=.9?"Լեզվի լավագույն դետեկտիվ 🏆":r>=.65?"Փորձառու դետեկտիվ 🕵️":r>=.4?"Սկսնակ դետեկտիվ 🔎":"Պրակտիկանտ դետեկտիվ 📘";
+var h='<div class="card center"><div class="stars">'+"⭐".repeat(n)+"☆".repeat(3-n)+'</div><div class="big">'+sc+' / '+MAX+'</div><p class="q">'+rank+'</p><p class="sub">Ամենաերկար շարքը՝ 🔥 '+best+' · Հետքեր՝ 🗂️ '+found.length+'/'+CL.length+'</p>';
+if(found.length==CL.length)h+='<div class="tip"><span>🗝️</span>Գաղտնի վկայագիր․ դու գտար բոլոր հետքերը և լուծեցիր աղվեսի գործը 🦊</div>';
+h+='<div class="rows">';
+ST.forEach(function(t,s){h+='<div class="st" style="--sc:'+SC[s]+'"><span>'+SE[s]+'</span>'+t+'<b>'+per[s]+' / '+mx[s]+'</b></div>'});
+h+='</div><button class="btn" id="rs">Խաղալ նորից</button></div>';
+app.innerHTML=h;document.getElementById("rs").onclick=start;
+}
+start();
+</script>
+</body>
+</html>

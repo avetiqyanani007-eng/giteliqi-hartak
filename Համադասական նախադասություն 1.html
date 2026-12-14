@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Շաղկապների կղզիները</title>
+<style>
+:root{--card:rgba(255,255,255,.92);--ink:#2a1f45;--mut:#6a5f85;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:rgba(30,20,55,.9);--ink:#f5efff;--mut:#bdb0dd}}
+:root[data-theme="dark"]{--card:rgba(30,20,55,.9);--ink:#f5efff;--mut:#bdb0dd}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Noto Sans Armenian","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#38bdf8,#a78bfa 60%,#f9a8d4);transition:background 1s;overflow-x:hidden;min-height:100vh}
+#cl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#cl span{position:absolute;font-size:3rem;opacity:.7;animation:dr linear infinite}
+@keyframes dr{from{transform:translateX(-80px)}to{transform:translateX(110vw)}}
+main{position:relative;max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.hud{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.3);font-size:1.05rem}
+.track{position:relative;height:46px;margin:10px 4px 6px;display:flex;justify-content:space-between;align-items:center}
+.track:before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;border-radius:9px;background:rgba(255,255,255,.5)}
+.dot{position:relative;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.7);border:2px solid #fff}
+.dot.d{background:#facc15;box-shadow:0 0 10px #facc15}
+.hero{position:absolute;top:-4px;font-size:1.8rem;transition:left .7s cubic-bezier(.5,1.6,.5,1);transform:translateX(-50%)}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 10px 30px rgba(60,20,120,.25);backdrop-filter:blur(6px);animation:pop .4s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;color:#fff;font-weight:800;font-size:.85rem}
+.q{font-size:1.1rem;margin:10px 0;color:var(--mut)}
+.isl{border-radius:20px;padding:16px;font-size:1.25rem;font-weight:700;text-align:center;color:#fff}
+.isl.a{background:linear-gradient(135deg,#f97316,#ec4899)}
+.isl.b{background:linear-gradient(135deg,#06b6d4,#6366f1)}
+.gap{margin:6px auto;min-width:130px;max-width:200px;text-align:center;font-size:1.3rem;font-weight:900;padding:8px;border-radius:99px;border:3px dashed #a78bfa;color:#7c3aed}
+.gap.ok{border:3px solid transparent;color:#fff;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#8b5cf6);animation:bc .6s}
+@keyframes bc{50%{transform:scale(1.25)}}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.candy{font:inherit;font-size:1.2rem;font-weight:800;color:#fff;border:0;border-radius:99px;padding:12px 22px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s}
+.candy:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.candy:disabled{opacity:.35}
+.big{display:block;width:100%;margin:10px 0}
+.sent{font-size:1.4rem;font-weight:800;text-align:center;padding:18px;border-radius:18px;background:linear-gradient(135deg,#fde047,#fb923c);color:#3b1d00;margin:10px 0}
+.w{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 0;font-size:1.3rem;font-weight:800;padding:10px 0}
+.gp{font:inherit;width:22px;height:38px;border:0;border-radius:8px;background:transparent;color:#7c3aed;font-weight:900;font-size:1.4rem;cursor:pointer}
+.gp:hover{background:rgba(139,92,246,.25)}
+.gp.ok{color:#16a34a;background:rgba(34,197,94,.25)}
+.gp.no{background:rgba(239,68,68,.3);animation:sh .35s}
+.wd{padding:6px 8px;border-radius:10px;background:linear-gradient(135deg,#a5f3fc,#c4b5fd);color:#1e1b4b}
+.note{margin-top:12px;padding:12px;border-radius:14px;background:rgba(250,204,21,.28);line-height:1.45}
+.go{font:inherit;font-weight:900;font-size:1.05rem;border:0;color:#fff;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:99px;padding:13px 28px;cursor:pointer;margin-top:12px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.c{text-align:center}
+.sh{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fx{position:fixed;pointer-events:none;font-size:1.7rem;animation:fly 1.2s ease-out forwards;z-index:9}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.stars{font-size:2.6rem}.tm{height:10px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden;margin:12px 0 0}.tm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)}.hint{font:inherit;font-weight:800;border:0;border-radius:99px;padding:5px 12px;background:#fff;color:#7c3aed;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}.boss{text-align:center;font-size:4rem;line-height:1.1;animation:fl 2s ease-in-out infinite}.boss.hurt{animation:sh .35s;filter:hue-rotate(120deg)}@keyframes fl{50%{transform:translateY(-10px)}}.hp{height:14px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;margin:2px 0 10px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .5s}
+h1{margin:.2em 0}
+</style>
+</head>
+<body>
+<div id="cl"></div>
+<main id="app"></main>
+<script>
+var R=[
+{t:"s",q:"Մեկը երգում էր, մեկը՝ նվագում, մյուսը մի սրախոսություն էր անում ու բոլորին ծիծաղեցնում։",c:0,n:"Հավասար մասեր՝ կապված ստորակետներով և «ու» շաղկապով՝ համադասական։"},
+{t:"b",a:"Իրենք պատի ետևը մտան, այդտեղ մի քիչ տաք էր",b:"մնացին այդպես շշմած",o:["և","որպեսզի","երբ"],n:"«Եվ»-ը միավորող համադասական շաղկապ է։"},
+{t:"s",q:"Առաջին մեծ խումբը ռազմաճակատ գնաց երգով-նվագով։",c:1,n:"Պարզ նախադասություն է՝ մեկ ստորոգյալ ունի, մասերի բաժանվել չի կարող։"},
+{t:"b",a:"Ինքը հիշում է",b:"ինքն ասում էր. «Մեծագլուխ, սև՛, գեշ»",o:["որ","և","բայց"],n:"«Որ»-ը ստորադասական շաղկապ է։"},
+{t:"p",w:"Նա սրտից է սարքած և աստծու այս տխուր աշխարհում բոլորն են արժանի սիրվելու",k:3,n:"Ստորակետը դրվում է «և»-ից առաջ՝ երկու հավասար մասի միջև։"},
+{t:"s",q:"Իշխան հայրը օձի կծածի պես վեր թռավ որևէ գործ գտնելու և անցնելու հետ ժակետի մասին կնոջը բան ասավ։",c:0,n:"Մասերը հավասար են՝ կապված «և» շաղկապով՝ համադասական։"},
+{t:"s",q:"Բարակ զգեստը չէր տաքացնում, սառն էր, դույլերը ծանր էին, բայց իր մեջ թաքուն մի ուրախություն կար, և այդ ուրախության պատճառը Արզումանյանների տղան էր, որ հեծանվով պտտվում էր իր շուրջը։",c:1,n:"Կան համադասական մասեր, բայց կա նաև «որ»-ով ստորադասված մաս, ուստի նախադասությունը միայն համադասական չէ։"},
+{t:"s",q:"Ինքը պաղեց մնաց ու ատեց Ներսեսին, և այդ ժամանակ բակի դուռը ետ խփվեց ու բակ մտավ իր Ոսկան խմած եղբայրը, և ինքը նրա մոտով բակից դուրս նետվեց, վազեց տատի տուն։",c:0,n:"Հավասար մասեր՝ կապված «ու» և «և» շաղկապներով և ստորակետով։"},
+{t:"b",boss:1,a:"Եվ հուզիչ ու սպանիչ մի բան կար այդ ամենի մեջ",b:"իր բուկը խցվեց",o:["և","որ","եթե"],n:"«Եվ»-ը միավորող համադասական շաղկապ է։"},
+{t:"s",boss:1,q:"Սիմոնը հարազատ ու գեղեցիկ էր նաև երևի այն ժամանակ, երբ պատի անկյունում պահակ էր կանգնել, որպեսզի ինքը պատի ետևում հագնի այդ շորը։",c:1,n:"«Երբ»-ով և «որպեսզի»-ով մասերը ենթարկվում են գլխավորին՝ ստորադասական։"},
+{t:"p",boss:1,w:"Այդ ցրտից հետո հիմա այդ շորը հագած՝ ինքը սրսփաց ու եկավ մտավ նրա թևը և Սիմոնը պարանոցը դանդաղ ոլորեց ու նայեց իրեն",k:13,n:"Ստորակետը դրվում է «և»-ից առաջ՝ երկու հավասար մասի միջև։"}
+];
+var SKY=["#38bdf8,#a78bfa 60%,#f9a8d4","#34d399,#38bdf8 60%,#c4b5fd","#fbbf24,#f472b6 60%,#8b5cf6","#fb7185,#f59e0b 60%,#facc15","#818cf8,#ec4899 60%,#fde047"];
+var COL=["#ef4444","#f59e0b","#22c55e","#06b6d4","#8b5cf6","#ec4899"];
+var HEROES=["🦊","🐯","🦄","🐲"];
+var S,ac,app=document.getElementById("app"),hero;
+function snd(f,d,t){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.16,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function good(s){[523,659,784,1047].slice(0,Math.min(4,1+s)).forEach(function(f,k){setTimeout(function(){snd(f,.18)},k*90)})}
+function bad(){snd(150,.35,"sawtooth")}
+function burst(x,y,n){var e=["⭐","🌈","🎉","💖","🍬","✨","🎈"];for(var i=0;i<(n||12);i++){var s=document.createElement("span");s.className="fx";s.textContent=e[i%7];s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--dx",(Math.random()*320-160)+"px");s.style.setProperty("--dy",(Math.random()*-260-30)+"px");document.body.appendChild(s);setTimeout(function(a){a.remove()}.bind(null,s),1300)}}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+(function(){var c=document.getElementById("cl"),e=["☁️","☁️","🎈","🕊️","☁️"];for(var i=0;i<6;i++){var s=document.createElement("span");s.textContent=e[i%5];s.style.top=(i*15+3)+"%";s.style.animationDuration=(28+i*9)+"s";s.style.animationDelay=(-i*7)+"s";c.appendChild(s)}})();
+var T,tl=0;
+function tick(){tl-=.1;var i=document.getElementById("tmi");if(i)i.style.width=Math.max(0,tl*10)+"%";if(tl<=0){clearInterval(T);timeout()}}
+function timeout(){var r=R[S.i];S.lives--;S.wrong++;S.streak=0;bad();document.querySelector(".hud span").textContent="❤️".repeat(S.lives)+"🖤".repeat(5-S.lives);if(S.lives<=0)return setTimeout(over,600);document.querySelectorAll(".candy").forEach(function(b){b.disabled=true});document.getElementById("fb").innerHTML='<div class="note">⏰ Ժամանակը սպառվեց։ '+r.n+'</div><div class="c"><button class="go" id="nx">Առաջ ➜</button></div>';document.getElementById("nx").onclick=function(){S.i++;if(S.i>=R.length)return win();round()}}
+function useHint(r){if(S.hints<=0||document.getElementById("nx"))return;var f=document.getElementById("fb"),m;
+if(r.t=="b"){var w=[].slice.call(document.querySelectorAll(".candy")).filter(function(b){return b.dataset.c=="0"&&!b.disabled})[0];if(!w)return;w.disabled=true}
+else if(r.t=="s"){clearInterval(T);f.innerHTML='<div class="note">💡 Ժամանակը կանգնեց։ Հարցրու՝ արդյո՞ք մի մասը ենթարկվում է մյուսին (որ, եթե, երբ…)։</div>'}
+else f.innerHTML='<div class="note">💡 Փնտրիր այն տեղը, որտեղ մեկ միտքն ավարտվում է, իսկ մյուսը սկսվում է։</div>';
+S.hints--;S.score=Math.max(0,S.score-5);document.getElementById("hn").textContent="💡×"+S.hints}
+function start(){S={i:0,lives:5,score:0,streak:0,best:0,wrong:0,hints:3};hero=HEROES[Math.floor(Math.random()*4)];round()}
+function hud(){var d="";for(var k=0;k<R.length;k++)d+='<div class="dot'+(k<S.i?" d":"")+'"></div>';
+var pos=(S.i/(R.length-1))*100;
+return '<div class="hud"><span>'+"❤️".repeat(S.lives)+"🖤".repeat(5-S.lives)+'</span><button class="hint" id="hn">💡×'+S.hints+'</button><span>'+(S.streak>1?"🔥×"+S.streak+" ":"")+'⭐ '+S.score+'</span></div><div class="track">'+d+'<div class="hero" style="left:'+pos+'%">'+hero+'</div></div>'+(R[S.i].boss?'<div class="boss" id="bs">🐉</div><div class="hp"><i id="hp" style="width:'+((R.length-S.i)/3*100)+'%"></i></div>':'')}
+function round(){document.body.style.background="linear-gradient(180deg,"+SKY[Math.min(4,Math.floor(S.i/R.length*5))]+")";
+var r=R[S.i],h=hud(),b="";
+if(r.t=="b"){b='<span class="tag" style="background:#ec4899">🌉 Կամուրջ կառուցիր</span><p class="q">Ընտրիր ճիշտ շաղկապը, որ միացնի երկու կղզիները։</p><div class="isl a">'+r.a+'</div><div class="gap" id="gap">❓</div><div class="isl b">'+r.b+'</div><div class="opts" id="ops"></div>'}
+if(r.t=="s"){b='<span class="tag" style="background:#06b6d4">🚪 Դարպասապահ</span><p class="q">Այս նախադասությունը համադասա՞կան է, թե՞ այլ տեսակի։</p><div class="sent">'+r.q+'</div><div id="ops"></div>'}
+if(r.t=="p"){var ws=r.w.split(" "),g="";ws.forEach(function(w,k){g+='<span class="wd">'+w+'</span>';if(k<ws.length-1)g+='<button class="gp" data-k="'+k+'">·</button>'});
+b='<span class="tag" style="background:#f59e0b">✏️ Ստորակետի որս</span><p class="q">Սեղմիր այն տեղը, որտեղ պետք է դրվի ստորակետը։</p><div class="w">'+g+'</div>'}
+clearInterval(T);app.innerHTML=h+'<div class="card">'+b+(r.t=="s"?'<div class="tm"><i id="tmi"></i></div>':'')+'<div id="fb"></div></div>';document.getElementById("hn").onclick=function(){useHint(r)};if(r.t=="s"){tl=10;T=setInterval(tick,100)}
+var ops=document.getElementById("ops");
+if(r.t=="b")shuf(r.o.map(function(t,k){return{t:t,c:k==0}})).forEach(function(o,k){var x=document.createElement("button");x.className="candy";x.style.background=COL[(k*2+S.i)%6];x.textContent=o.t;x.dataset.c=o.c?1:0;x.onclick=function(e){hit(o.c,x,e,r)};ops.appendChild(x)});
+if(r.t=="s")[["🤝 Համադասական",0],["⛓️ Այլ (ստորադասական կամ պարզ)",1]].forEach(function(p,k){var x=document.createElement("button");x.className="candy big";x.style.background=k?"#8b5cf6":"#22c55e";x.textContent=p[0];x.onclick=function(e){hit(p[1]==r.c,x,e,r)};ops.appendChild(x)});
+if(r.t=="p")[].slice.call(app.querySelectorAll(".gp")).forEach(function(x){x.onclick=function(e){var ok=+x.dataset.k==r.k;if(ok)x.textContent=",";hit(ok,x,e,r)}})}
+function hit(ok,el,e,r){var x=e.clientX||innerWidth/2,y=e.clientY||innerHeight/2;
+if(!ok){S.lives--;S.wrong++;S.streak=0;bad();el.classList.add(r.t=="p"?"no":"sh");if(r.t!="p")el.disabled=true;else{setTimeout(function(){el.classList.remove("no")},400)}
+app.querySelector(".card").classList.add("sh");setTimeout(function(){var c=app.querySelector(".card");if(c)c.classList.remove("sh")},400);
+document.querySelector(".hud span").textContent="❤️".repeat(S.lives)+"🖤".repeat(5-S.lives);
+if(S.lives<=0)setTimeout(over,600);return}
+clearInterval(T);S.streak++;S.best=Math.max(S.best,S.streak);S.score+=10+S.streak*5+(r.t=="s"?Math.round(tl*2):0);if(S.streak%3==0&&S.lives<5){S.lives++;document.querySelector(".hud span").textContent="❤️".repeat(S.lives)+"🖤".repeat(5-S.lives);burst(60,40,6)}if(r.boss){var bs=document.getElementById("bs");bs.classList.add("hurt");setTimeout(function(){bs.classList.remove("hurt")},400);document.getElementById("hp").style.width=((R.length-1-S.i)/3*100)+"%";S.score+=20;snd(110,.3,"square")}good(S.streak);burst(x,y,10+S.streak*2);
+if(r.t=="b"){var g=document.getElementById("gap");g.className="gap ok";g.textContent=el.textContent}
+if(r.t=="p")el.classList.add("ok");
+document.querySelectorAll(".candy").forEach(function(b){b.disabled=true});
+document.querySelectorAll(".gp").forEach(function(b){b.disabled=true});
+document.getElementById("fb").innerHTML='<div class="note">💡 '+r.n+'</div><div class="c"><button class="go" id="nx">Առաջ ➜</button></div>';
+document.getElementById("nx").onclick=function(){S.i++;if(S.i>=R.length)return win();round()};
+document.querySelector(".hero").style.left=((S.i+1)/(R.length-1)*100)+"%"}
+function win(){document.body.style.background="linear-gradient(180deg,#fde047,#f472b6 60%,#8b5cf6)";var st=S.wrong<=2?3:S.wrong<=5?2:1;[0,140,280,420,560].forEach(function(d,k){setTimeout(function(){snd(440*Math.pow(1.26,k),.3)},d)});
+app.innerHTML='<div class="card c"><div class="stars">'+"⭐".repeat(st)+"☆".repeat(3-st)+'</div><h1>🐉 Վիշապը պարտվեց, կղզիները միացան։</h1><p>Միավոր՝ <b>'+S.score+'</b><br>Լավագույն շարք՝ 🔥×'+S.best+'<br>Սխալներ՝ '+S.wrong+'</p><button class="go" id="re">Խաղալ նորից</button></div>';
+document.getElementById("re").onclick=start;for(var i=0;i<4;i++)setTimeout(function(){burst(Math.random()*innerWidth,innerHeight*.6,14)},i*300)}
+function over(){clearInterval(T);document.body.style.background="linear-gradient(180deg,#475569,#1e1b4b)";app.innerHTML='<div class="card c"><div class="stars">🌧️</div><h1>Կյանքերը վերջացան</h1><p>Հասար մինչև '+(S.i+1)+'-րդ կղզին, միավոր՝ '+S.score+'։</p><button class="go" id="re">Նորից փորձել</button></div>';document.getElementById("re").onclick=start}
+start();
+</script>
+</body>
+</html>

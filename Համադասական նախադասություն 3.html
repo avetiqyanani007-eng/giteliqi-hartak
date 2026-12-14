@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hy"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Կողպված սենյակ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe9df;--bg2:#d9cdb8;--ink:#2a2118;--soft:#6b5b49;--brass:#a8741a;--card:#faf6ee;--ok:#1d7a4f;--bad:#a8322c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120c;--bg2:#2b2217;--ink:#f1e8d8;--soft:#b3a48b;--brass:#e0a63e;--card:#221a11;--ok:#6fd49f;--bad:#e8776f}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:"Noto Serif Armenian",Georgia,serif;color:var(--ink);background:linear-gradient(180deg,var(--bg2),var(--bg) 55%);line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:1.65rem;margin:.2em 0}.sub{color:var(--soft);margin:0 0 16px}
+.door{background:var(--card);border:3px solid var(--brass);border-radius:16px;padding:14px;margin-bottom:18px;text-align:center}
+.door small{display:block;color:var(--soft);margin-bottom:8px}
+.slots{display:flex;gap:8px;justify-content:center}
+.slots span{flex:1;max-width:46px;min-width:0;height:58px;border-radius:8px;border:2px solid var(--brass);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:var(--brass);background:var(--bg)}
+.slots span.on{background:var(--brass);color:var(--card);animation:pop .4s}
+@keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
+.q{background:var(--card);border-radius:14px;padding:18px;font-size:1.2rem;margin-bottom:12px}
+.q .ask{display:block;font-size:.92rem;color:var(--soft);margin-bottom:6px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--bg2);border-radius:12px;padding:12px 16px;width:100%;text-align:left;margin-bottom:10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--brass)}button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button.ok{border-color:var(--ok)}button.bad{border-color:var(--bad)}
+.go{background:var(--brass);color:#fff;border-color:var(--brass);text-align:center;font-weight:700}
+.fb{min-height:3.2em;color:var(--soft);margin:4px 0 10px}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.pad button{text-align:center;padding:12px 0;margin:0;font-weight:700;font-size:1.2rem}
+.entry{font-size:2rem;letter-spacing:.4em;text-align:center;min-height:2.4rem;color:var(--brass);font-weight:700}
+.sc{width:100%;height:auto;border-radius:14px;margin-bottom:14px;display:block}
+.fl{animation:fl 2.4s ease-in-out infinite}@keyframes fl{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+.big{font-size:3rem;text-align:center;margin:6px 0}
+@media (prefers-reduced-motion:reduce){.slots span.on{animation:none}}
+:root[data-theme="dark"]{--bg:#17120c;--bg2:#2b2217;--ink:#f1e8d8;--soft:#b3a48b;--brass:#e0a63e;--card:#221a11;--ok:#6fd49f;--bad:#e8776f}
+button.ok{background:color-mix(in srgb,var(--ok) 20%,var(--card));box-shadow:0 0 14px var(--ok)}
+button.bad{background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+button[data-k]{border-left:8px solid #e8776f}button[data-k="1"]{border-left-color:#6fa8ff}button[data-k="2"]{border-left-color:#e0a63e}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.lives span{font-size:1.5rem;margin-right:4px;display:inline-block}
+.brk{animation:brk .7s}@keyframes brk{30%{transform:scale(1.7) rotate(-15deg)}100%{transform:scale(1)}}
+.mt{width:auto;margin:0;padding:6px 12px}
+.pt{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:9;animation:pt .9s ease-out forwards}
+@keyframes pt{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:8;animation:fx .5s forwards}
+@keyframes fx{0%{opacity:.3}100%{opacity:0}}
+.shake{animation:sh .4s}@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.q{border-left:6px solid var(--brass)}
+@media (prefers-reduced-motion:reduce){.shake,.brk,.pt{animation:none}}
+</style></head>
+<body><main id="app"></main>
+<script>
+var TF=["Ճիշտ է","Սխալ է"],N=["1","2","3"];
+var R0=[
+{a:"Ո՞ր նախադասությունն է համադասական։",o:["Գարունն եկավ, և ծաղիկները բացվեցին։","Երբ գարունն եկավ, ծաղիկները բացվեցին։"],c:0,e:"Երկու նախադասությունները իրարից կախված չեն, նրանք հավասար են և «և» կապով միացել են։ Սա համադասական է։"},
+{a:"Ճի՞շտ է այս պնդումը։",s:"Համադասական նախադասության մասերը իրարից կախված չեն։",o:TF,c:0,e:"Համադասական նախադասության պարզ նախադասությունները հավասար են, և մեկը մյուսին չի ենթարկվում։"},
+{a:"Ո՞ր բառն է միացնում նախադասության երկու մասերը։",s:"Քամին փչեց, և տերևները թափվեցին։",o:["Քամին","և","տերևները"],c:1,e:"«և» բառը երկու պարզ նախադասություն միացնում է մեկ համադասական նախադասության մեջ։"},
+{a:"Քանի՞ պարզ նախադասություն կա։",s:"Արևը ծագեց, և թռչունները երգեցին։",o:N,c:1,e:"Երկու ստորոգյալ կա՝ ծագեց և երգեցին, ուրեմն երկու պարզ նախադասություն։"},
+{a:"Ո՞ր նախադասությունը համադասական չէ։",o:["Լույսը վառվեց, և սենյակը պայծառացավ։","Ես գիտեմ, որ դու կգաս։","Նա կարդաց, և ես գրեցի։"],c:1,e:"«որ»-ով նախադասությունը ստորադասական է. նրա մի մասը կախված է մյուսից։"}];
+var R1=[
+{a:"Ո՞ր նախադասությունը համադասական չէ։",o:["Գիրքը բացվեց, և էջերը շրշացին։","Թեև ուշ էր, նա շարունակեց կարդալ։","Լամպը վառվեց, ու սենյակը լուսավորվեց։"],c:1,e:"«Թեև»-ով սկսվող մասը կախված է մյուսից։ Սա ստորադասական է։"},
+{a:"Ո՞ր կապն է համադասական կապ։",o:["որովհետև","ու","եթե"],c:1,e:"«Որովհետև» և «եթե» կապերը ստորադաս մաս են սկսում, իսկ «ու»-ն հավասար մասեր է միացնում։"},
+{a:"Քանի՞ ստորոգյալ կա նախադասության մեջ։",s:"Թռչունը թռավ, ծառը օրորվեց, և քամին լռեց։",o:["2","3","4"],c:1,e:"Երեք ստորոգյալ կա՝ թռավ, օրորվեց, լռեց։ Նախադասությունը երեք պարզ նախադասությունից է կազմված։"},
+{a:"Ո՞ր նշանն է սովորաբար դրվում համադասական նախադասության պարզ նախադասությունների միջև։",o:["ստորակետ","երկու կետ","հարցական նշան"],c:0,e:"Համադասական նախադասության մասերն իրարից սովորաբար բաժանվում են ստորակետով։"},
+{a:"Ո՞ր նախադասությունն է համադասական։",o:["Մայրը խոհանոցում աշխատում էր, և հայրը այգում էր։","Մայրը ասաց, որ հայրը այգում է։","Երբ մայրը եկավ, հայրը գնաց։"],c:0,e:"Մյուս երկուսում մի մասը կախված է մյուսից, ուրեմն դրանք ստորադասական են։"}];
+var R2=[
+{a:"Ո՞ր նախադասությունն է համադասական։",o:["Աստղերը փայլեցին, և գիշերը պայծառացավ։","Որովհետև մութ էր, լույս վառեցինք։"],c:0,e:"Առաջին նախադասության երկու մասերը հավասար են և իրարից կախված չեն։"},
+{a:"Ճի՞շտ է այս պնդումը։",s:"Համադասական նախադասության մեջ կա գլխավոր և ստորադաս նախադասություն։",o:TF,c:1,e:"Գլխավոր և ստորադաս նախադասություններ կան ստորադասականում։ Համադասականում մասերը հավասար են։"},
+{a:"Ո՞ր բառն է միացնում նախադասության երկու մասերը։",s:"Աշտարակը բարձր էր, ու մենք երկար բարձրացանք։",o:["բարձր","ու","երկար"],c:1,e:"«ու» բառը երկու պարզ նախադասություն միացնում է մեկ համադասական նախադասության մեջ։"},
+{a:"Միացրու երկու նախադասությունը համադասականի մեջ՝ «Աշտարակը բարձր է։ Աստղերը մոտ են։»",o:["Աշտարակը բարձր է, և աստղերը մոտ են։","Աշտարակը բարձր է, որ աստղերը մոտ են։","Եթե աշտարակը բարձր է, աստղերը մոտ են։"],c:0,e:"Առաջին տարբերակում երկու հավասար նախադասություն միացված է «և» կապով։ Մյուսները ստորադասական են։"},
+{a:"Ո՞ր նախադասությունն է համադասական։",o:["Նա ասաց, որ կգա։","Գնացքը մեկնեց, և մենք մնացինք կայարանում։","Եթե ուզես, կգանք։"],c:1,e:"Միայն երկրորդ նախադասության մասերն են հավասար և իրարից կախված չեն։"}];
+var T3=["Համադասական","Ստորադասական"];
+var R3=[
+{a:"Քանի՞ պարզ նախադասություն կա։",s:"Նայում էր դեպի այդ մթությունը, և նրա սրաթռիչ միտքը սլանում էր հեռու և հեռու, դեպի Տիզբոնի արքունիքը։",o:N,c:1,e:"Երկու ստորոգյալ կա՝ «նայում էր» և «սլանում էր»։ Դրանք «և» կապով միացած երկու հավասար պարզ նախադասություն են, ուրեմն սա համադասական է։"},
+{a:"Ո՞ր բառն է միացնում նախադասության երկու մասերը։",s:"Սամվելի դեմքը մինչև այդ րոպեն փայլում էր ուրախությունից, բայց լսելով վերջին խոսքերը, մռայլվեցավ։",o:["մինչև","բայց","լսելով"],c:1,e:"«Բայց» կապը հակադրությամբ միացնում է երկու հավասար մաս՝ «փայլում էր» և «մռայլվեցավ»։ Սա համադասական է։"},
+{a:"Քանի՞ պարզ նախադասություն կա։",s:"Մեհյանները կործանվեցան, հին աստվածների տաճարները խորտակվեցան և նրանց տեղում քրիստոնեական վանքեր ու եկեղեցիներ հիմնվեցան։",o:["2","3","4"],c:1,e:"Երեք ստորոգյալ կա՝ կործանվեցան, խորտակվեցան, հիմնվեցան։ Ուրեմն երեք հավասար պարզ նախադասություն կա։"},
+{a:"Ո՞ր բառն է միացնում նախադասության երկու մասերը։",s:"Հոգևորականությունը նրանց անկարգ բարք ու վարքը հանդիմանում է, իսկ նրանք զայրանալով՝ սպանել են տալիս հոգևորականներին։",o:["ու","իսկ","զայրանալով"],c:1,e:"«Իսկ»-ը միացնում է երկու նախադասություն։ «Ու»-ն այստեղ միայն «բարք» և «վարք» բառերն է միացնում։"},
+{a:"Ճի՞շտ է այս պնդումը։",s:"«Տղամարդիկ վազում էին կռվելու, իսկ կանայք, հաստ բիրերը ձեռքներին բռնած, կանգնել էին դատարկ խրճիթների դռանը» նախադասությունը համադասական է։",o:TF,c:0,e:"Երկու հավասար մաս կա՝ «վազում էին» և «կանգնել էին»։ Դրանք «իսկ»-ով են միացած, ուրեմն սա համադասական է։"},
+{a:"Ո՞ր բառն է միացնում նախադասության երկու մասերը։",s:"Ներքինապետի հանդգնությունը սաստիկ ազդեց Ներսես Մեծի վրա և նա, բնավ չակնածելով նրա ավագությանը, խստությամբ պատասխանեց։",o:["և","բնավ","խստությամբ"],c:0,e:"«Եվ»-ը միացնում է երկու հավասար նախադասություն՝ «ազդեց» և «պատասխանեց» ստորոգյալներով։"},
+{a:"Սա ո՞ր տեսակի նախադասություն է։",s:"Լի մաղձային դառնությամբ թափվում էին խոսքերը վշտացած երիտասարդի շրթունքներից, և նրա սիրտը բորբոքվում էր վրեժխնդրության բոցով։",o:T3,c:0,e:"Երկու հավասար մաս՝ «թափվում էին» և «բորբոքվում էր», միացած են «և» կապով։ Սա համադասական է։"}];
+var R4=[
+{a:"Ո՞ր բառն է սկսում ստորադաս նախադասությունը։",s:"Նա չհուսահատվեցավ, բայց զիջավ, երբ խաղաղության հրեշտակը մեջ մտավ և դադարեցրեց արյունահեղությունը։",o:["բայց","երբ","և"],c:1,e:"«Երբ»-ով սկսվող մասը կախված է մյուսից և ցույց է տալիս ժամանակ։ Սա ստորադասական է։"},
+{a:"Սա ո՞ր տեսակի նախադասություն է։",s:"Երբ Հուսիկ կաթողիկոսը չարաչար մահվամբ սպանվեցավ նույն իսկ Տիրանից, այդ ժամանակ Լուսավորչի տոհմի մեջ չգտնվեցավ մեկը, որ արժան լիներ հայրապետական աթոռին։",o:T3,c:1,e:"«Երբ» և «որ» բառերը ստորադաս մասեր են սկսում։ Սա ստորադասական է։"},
+{a:"Ո՞ր բառն է սկսում ստորադաս նախադասությունը։",s:"Գուցե Արշակը հաղթող կհանդիսանար, եթե նախարարները արտաքին օգնության չդիմեին։",o:["եթե","գուցե","հաղթող"],c:0,e:"«Եթե»-ով սկսվող մասը պայման է արտահայտում և կախված է գլխավոր նախադասությունից։"},
+{a:"Քանի՞ ստորոգյալ կա։",s:"Ամբողջ ամրոցը սպասում էր մի հարգելի հյուրի՝ Սահակ Պարթևին։",o:N,c:0,e:"Միայն մեկ ստորոգյալ կա՝ «սպասում էր»։ Սա պարզ նախադասություն է։ «Սահակ Պարթևին»-ը հյուրին է պարզաբանում։"},
+{a:"Ճի՞շտ է այս պնդումը։",s:"«Երիտասարդը Վահան Մամիկոնյանի որդի Սամվելն էր» նախադասությունը պարզ նախադասություն է։",o:TF,c:0,e:"Մեկ ստորոգյալ կա՝ «էր»։ Ուրեմն սա պարզ նախադասություն է։"}];
+var R=[{n:"Արքունիք",icon:"👑",d:"Այս դահլիճում նախադասությունները հայոց պատմությունից են։",sc:3,q:R3},{n:"Ամրոց",icon:"🏰",d:"Վերջին դուռը ամրոցի ամենաներքին դահլիճում է։",sc:4,q:R4}];
+function bk(x0){var c=['#a33','#3a6','#36a','#c90','#639','#c63'],h='';[40,85,130].forEach(function(y){for(var k=0;k<8;k++){var bh=28+(k*7+y)%14;h+=`<rect x='${x0+k*14}' y='${y-bh}' width='12' height='${bh}' fill='${c[(k+y)%6]}'/>`}h+=`<rect x='${x0}' y='${y}' width='112' height='4' fill='#5a3b12'/>`});return h}
+function scene(w0){var w=R[w0].sc;
+ var g=[['#4a3520','#1a120a'],['#35301c','#14120a'],['#0b1633','#4a6a8a'],['#3a1018','#12060a'],['#1c1038','#07040f']][w],s='';
+ if(w==0)s=`<rect y='130' width='400' height='40' fill='#120c06'/><rect x='40' y='28' width='64' height='72' rx='4' fill='#0c2430' stroke='#a8741a' stroke-width='4'/><path d='M72 28V100M40 64H104' stroke='#a8741a' stroke-width='3'/><circle cx='88' cy='48' r='10' fill='#f4e3b0'/><path d='M165 130V54a35 35 0 0 1 70 0V130Z' fill='#5a3b12' stroke='#e0a63e' stroke-width='4'/><circle cx='218' cy='92' r='7' fill='#e0a63e'/><rect x='215' y='94' width='6' height='16' rx='2' fill='#e0a63e'/><g class='fl'><circle cx='320' cy='62' r='30' fill='#f0b24a' opacity='.25'/><circle cx='320' cy='62' r='9' fill='#f0b24a'/></g><rect x='316' y='70' width='8' height='20' fill='#a8741a'/>`;
+ if(w==1)s=`<rect y='135' width='400' height='35' fill='#120c06'/>`+bk(10)+bk(278)+`<path d='M165 135V70a35 35 0 0 1 70 0V135Z' fill='#10301f' stroke='#6fd49f' stroke-width='4'/><g class='fl'><circle cx='200' cy='100' r='28' fill='#6fd49f' opacity='.22'/></g><rect x='188' y='96' width='24' height='18' rx='2' fill='#c90'/><path d='M200 96V114' stroke='#14120a' stroke-width='2'/>`;
+ if(w==2){for(var k=0;k<14;k++)s+=`<circle class='fl' cx='${(k*53)%400}' cy='${(k*29)%70+8}' r='1.8' fill='#fff' style='animation-delay:${k*.3}s'/>`;
+  s+=`<circle cx='335' cy='40' r='16' fill='#f4e3b0'/><path d='M165 170L178 40H222L235 170Z' fill='#1b2238' stroke='#8fa4c8' stroke-width='3'/><rect x='170' y='28' width='60' height='14' rx='3' fill='#1b2238' stroke='#8fa4c8' stroke-width='3'/><path d='M192 170V132a8 8 0 0 1 16 0V170Z' fill='#e0a63e'/><rect x='194' y='70' width='12' height='18' rx='6' fill='#f0b24a' class='fl'/><rect x='194' y='100' width='12' height='18' rx='6' fill='#f0b24a' class='fl' style='animation-delay:1s'/><ellipse cx='80' cy='140' rx='90' ry='14' fill='#fff' opacity='.2'/><ellipse cx='330' cy='150' rx='100' ry='14' fill='#fff' opacity='.2'/>`}
+ if(w==3)s=`<rect y='135' width='400' height='35' fill='#1a0b10'/><rect x='30' y='30' width='24' height='105' fill='#7a2a3a'/><rect x='346' y='30' width='24' height='105' fill='#7a2a3a'/><rect x='170' y='45' width='60' height='50' rx='6' fill='#3a0f1a' stroke='#e0a63e' stroke-width='3'/><circle cx='200' cy='70' r='10' fill='#e0a63e'/><path d='M150 135V95h100v40Z' fill='#5a1a28' stroke='#e0a63e' stroke-width='3'/><g class='fl'><circle cx='100' cy='60' r='14' fill='#f0b24a' opacity='.3'/><circle cx='100' cy='60' r='5' fill='#f0b24a'/><circle cx='300' cy='60' r='14' fill='#f0b24a' opacity='.3'/><circle cx='300' cy='60' r='5' fill='#f0b24a'/></g>`;
+ if(w==4)s=`<rect y='140' width='400' height='30' fill='#0d0820'/><path d='M110 140V70h24V56h16v14h20V50h20v20h20V56h16v14h24v70Z' fill='#2a1e4a' stroke='#c58bff' stroke-width='3'/><path d='M185 140v-30a15 15 0 0 1 30 0v30Z' fill='#e0a63e'/><circle cx='340' cy='36' r='14' fill='#f4e3b0'/><g class='fl'><rect x='130' y='86' width='10' height='16' rx='5' fill='#f0b24a'/><rect x='260' y='86' width='10' height='16' rx='5' fill='#f0b24a'/></g>`;
+ return `<svg class='sc' viewBox='0 0 400 170' role='img' aria-label='${R[w0].n}'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${g[0]}'/><stop offset='1' stop-color='${g[1]}'/></linearGradient></defs><rect width='400' height='170' fill='url(#g)'/>${s}</svg>`}
+var COL=[["#a8741a","#e0a63e"],["#1d7a4f","#6fd49f"],["#2a5db0","#7fb2ff"],["#a8322c","#ff8a80"],["#7a3fb0","#c58bff"]],CF=["#ff595e","#ffca3a","#8ac926","#1982c4","#6a4c93","#ff924c"];
+var Q=R0,r=0,app=document.getElementById("app"),code,got,i,locked,ent,lives=5,total=0,AC=null,mute=false,amb=null;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}return AC}
+function tone(f,t,d,ty,v,sl){if(mute)return;var a=ac();if(!a)return;var o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=ty||"sine";o.frequency.setValueAtTime(f,s);if(sl)o.frequency.exponentialRampToValueAtTime(sl,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v||.15,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}
+function noise(t,d,v){if(mute)return;var a=ac();if(!a)return;var n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(var k=0;k<n;k++)x[k]=(Math.random()*2-1)*(1-k/n);var s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=700;s.buffer=b;g.gain.value=v||.2;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+t)}
+var SND={
+click:function(){tone(520,0,.06,"triangle",.08)},
+key:function(){tone(700+Math.random()*200,0,.07,"square",.05)},
+ok:function(){[523,659,784].forEach(function(f,k){tone(f,k*.09,.25,"triangle",.14)})},
+digit:function(){tone(1046,.25,.4,"sine",.12);tone(1568,.33,.5,"sine",.08)},
+bad:function(){tone(220,0,.3,"sawtooth",.12,110);tone(165,.12,.35,"square",.08,80)},
+open:function(){noise(0,.9,.25);tone(90,0,.9,"sawtooth",.1,180);[392,494,587,784].forEach(function(f,k){tone(f,.9+k*.12,.4,"triangle",.14)})},
+win:function(){[523,659,784,1046,784,1046,1318].forEach(function(f,k){tone(f,k*.14,.35,"triangle",.15)})},
+lose:function(){[392,370,349,294].forEach(function(f,k){tone(f,k*.3,.5,"sawtooth",.1)})}};
+function sfx(n){try{SND[n]()}catch(e){}}
+function ambient(){var a=ac();if(!a||amb)return;var g=a.createGain();g.gain.value=mute?0:.03;[98,147,196].forEach(function(f,k){var o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain();o.type="sine";o.frequency.value=f;l.frequency.value=.1+k*.07;lg.gain.value=3;l.connect(lg);lg.connect(o.frequency);o.connect(g);o.start();l.start()});g.connect(a.destination);amb=g}
+function rm(){return window.matchMedia("(prefers-reduced-motion:reduce)").matches}
+function burst(x,y,cols,n){if(rm())return;for(var k=0;k<(n||26);k++){var p=document.createElement("i"),an=Math.random()*6.28,d=60+Math.random()*120;p.className="pt";p.style.cssText="left:"+x+"px;top:"+y+"px;background:"+cols[k%cols.length]+";--dx:"+Math.cos(an)*d+"px;--dy:"+(Math.sin(an)*d-40)+"px";document.body.appendChild(p);(function(e){setTimeout(function(){e.remove()},900)})(p)}}
+function flash(c){if(rm())return;var f=document.createElement("div");f.className="fx";f.style.background=c;document.body.appendChild(f);setTimeout(function(){f.remove()},500)}
+function shake(){if(rm())return;app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake")}
+function setCol(){var d=window.matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.style.setProperty("--brass",COL[r%COL.length][d?1:0])}
+function ss(k){return 'style="background:hsl('+(k*47+20)+',65%,42%);color:#fff;border-color:transparent"'}
+function hud(){var h='<div class="hud"><span class="lives" aria-label="Կյանք՝ '+lives+'">';for(var k=0;k<5;k++)h+='<span>'+(k<lives?"❤️":"🖤")+'</span>';return h+'</span><button class="mt" id="mt" aria-label="Ձայն">'+(mute?"🔇":"🔊")+'</button></div>'}
+function hearts(){var l=app.querySelector(".lives");if(!l)return;var h="";for(var k=0;k<5;k++)h+='<span'+(k===lives?' class="brk"':'')+'>'+(k<lives?"❤️":"🖤")+'</span>';l.innerHTML=h}
+function render(h){app.innerHTML=hud()+h;var m=document.getElementById("mt");m.onclick=function(){mute=!mute;m.textContent=mute?"🔇":"🔊";if(amb)amb.gain.value=mute?0:.03;sfx("click")}}
+function start(){lives=5;total=0;r=0;ac();ambient();sfx("click");begin()}
+function begin(){Q=R[r].q;code=[];for(var k=0;k<Q.length;k++)code.push(Math.floor(Math.random()*10));got=0;i=0;ent="";setCol();show()}
+function door(){var h=scene(r)+'<div class="door"><small>'+R[r].icon+' '+R[r].n+' · սենյակ '+(r+1)+'/'+R.length+'</small><div class="slots">';
+for(var k=0;k<Q.length;k++)h+=k<got?'<span class="on" '+ss(k)+'>'+code[k]+'</span>':'<span>?</span>';return h+'</div></div>'}
+function show(){locked=false;var q=Q[i],h=door()+'<div class="q"><span class="ask">Հարց '+(i+1)+'/'+Q.length+' · '+q.a+'</span>'+(q.s||"")+'</div>';
+q.o.forEach(function(t,k){h+='<button data-k="'+k+'">'+t+'</button>'});
+render(h+'<div class="fb" id="fb"></div>');
+app.querySelectorAll("button[data-k]").forEach(function(b){b.onclick=function(){pick(+b.dataset.k,b)}})}
+function pick(k,b){if(locked)return;var q=Q[i],fb=document.getElementById("fb"),rc=b.getBoundingClientRect();
+if(k===q.c){locked=true;got=i+1;total++;b.classList.add("ok");sfx("ok");sfx("digit");
+fb.textContent="Ճիշտ է։ "+q.e+" Ստացար թվանշան՝ "+code[i]+"։";
+var n=document.createElement("button");n.className="go";n.textContent=i+1>=Q.length?"Դեպի դուռը":"Հաջորդ հարցը";
+n.onclick=function(){sfx("click");i++;i>=Q.length?lock():show()};app.appendChild(n);n.focus();
+var sl=app.querySelector(".slots").children[i];sl.className="on";sl.setAttribute("style",ss(i).slice(7,-1));sl.textContent=code[i];
+burst(rc.left+rc.width/2,rc.top+rc.height/2,CF);flash("#3ddc84")}
+else{b.classList.add("bad");b.disabled=true;lives--;hearts();sfx("bad");flash("#ff3b30");shake();
+if(lives<=0){locked=true;fb.textContent="Կյանքերդ վերջացան։";setTimeout(over,1100)}
+else fb.textContent="Սխալ է։ Կորցրեցիր 1 կյանք, մնաց՝ "+lives+"։ Փորձիր մեկ այլ պատասխան։"}}
+function over(){sfx("lose");render(scene(r)+'<div class="big">💀</div><h1>Կյանքերը վերջացան</h1><p class="sub">Հասար մինչև «'+R[r].n+'»։ Ճիշտ պատասխանել ես '+total+' հարցի։ Փորձիր նորից։</p><button class="go" id="r">Սկսել նորից</button>');document.getElementById("r").onclick=start}
+function lock(){ent="";draw("Մուտքագրիր հավաքած կոդը։")}
+function draw(m){var h=door()+'<p class="sub">'+m+'</p><div class="entry">'+(ent||"·")+'</div><div class="pad">';
+for(var d=0;d<10;d++)h+='<button data-d="'+d+'">'+d+'</button>';
+h+='</div><button id="clr">Ջնջել</button><button class="go" id="op">Բացել դուռը</button>';render(h);
+app.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){if(ent.length<Q.length){sfx("key");ent+=b.dataset.d;draw(m)}}});
+document.getElementById("clr").onclick=function(){sfx("click");ent="";draw(m)};
+document.getElementById("op").onclick=function(){if(ent===code.join(""))win();else{ent="";draw("Կոդը սխալ է։ Նայիր վերևի թվանշաններին և նորից փորձիր։");sfx("bad");shake()}}}
+function win(){sfx("open");burst(innerWidth/2,innerHeight/3,CF,50);flash("#ffd166");
+if(r<R.length-1){var n=R[r+1];render(scene(r+1)+'<div class="big">🔓</div><h1>Դուռը բացվեց</h1><p class="sub">Կոդը ճիշտ էր՝ '+code.join("")+'։ Դու հայտնվեցիր նոր վայրում՝ «'+n.n+'»։ '+n.d+' Նոր '+n.q.length+' հարց և նոր '+n.q.length+' թվանշանանոց կոդ քեզ են սպասում։</p><button class="go" id="r">Մտնել</button>');document.getElementById("r").onclick=function(){sfx("click");r++;begin()}}
+else{setTimeout(function(){sfx("win")},900);render('<div class="big">🏆</div><h1>Դու փախար</h1><p class="sub">Բացեցիր բոլոր '+R.length+' դռները։ Կյանք մնաց՝ '+lives+'։ Դու լավ գիտես համադասական և ստորադասական նախադասությունները։</p><button class="go" id="r">Սկսել նորից</button>');document.getElementById("r").onclick=start;
+[0,500,1000].forEach(function(t){setTimeout(function(){burst(innerWidth*Math.random(),innerHeight*.4,CF,40)},t)})}}
+app.innerHTML='<h1>Կողպված սենյակ</h1><p class="sub">Դուռը փակ է։ Յուրաքանչյուր ճիշտ պատասխան բացահայտում է կոդի մեկ թվանշան։ Ունես 5 կյանք՝ ❤️❤️❤️❤️❤️, և յուրաքանչյուր սխալ պատասխան մեկ կյանք է խլում։ Հավաքիր բոլոր թվանշանները և բացիր դուռը։</p><button class="go" id="s">Սկսել</button>';
+document.getElementById("s").onclick=start;
+</script></body></html>

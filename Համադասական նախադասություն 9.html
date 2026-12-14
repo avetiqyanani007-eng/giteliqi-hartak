@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Առեղծվածային դռները</title>
+<style>
+:root{--bg:#0d0b12;--fg:#efe6d2;--mut:#a99fb8;--gold:#f0b429;--ok:#7bd88f;--bad:#ff7b7b;--bd:#4a3f5e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:#0d0b12 radial-gradient(ellipse at 50% 25%,#2a2040,#0d0b12 70%);color:var(--fg);font-family:"Noto Sans Armenian","Sylfaen",system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.25rem;margin:0 0 6px;text-align:center;letter-spacing:.04em}
+.hud{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:6px}
+.wh{min-height:2.8em;text-align:center;font-style:italic;color:var(--mut);font-size:.9rem;margin:0 0 12px}
+.stage{position:relative;margin-bottom:16px}
+.stage::before{content:"";position:absolute;inset:-24px;background:radial-gradient(circle,rgba(255,170,60,.2),transparent 65%);animation:fl 3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fl{to{opacity:.5}}
+.door{--c1:#5a3a1e;--c2:#2e1b0c;position:relative;width:min(100%,340px);margin:0 auto;box-sizing:border-box;padding:84px 16px 44px;border-radius:130px 130px 6px 6px;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 6px rgba(0,0,0,.35),inset 0 0 0 9px rgba(255,255,255,.07),0 10px 40px rgba(0,0,0,.6);transform-origin:left center}
+.door::before{content:"";position:absolute;left:18px;right:18px;top:18px;height:58px;border-radius:50px 50px 0 0;border:2px solid rgba(255,255,255,.14);border-bottom:0}
+.knob{position:absolute;right:20px;bottom:16px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3a0,#b8860b)}
+.plate{position:relative;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:14px;color:#f1e6cf;font-size:1.02rem}
+.plate p{margin:0}
+.enter{animation:en .8s}
+@keyframes en{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.goldd{background:linear-gradient(120deg,#8a6a00,#ffd700 25%,#fff6b0 45%,#d4a017 65%,#ffd700 85%,#8a6a00);background-size:250% 100%;animation:shine 3s linear infinite;box-shadow:inset 0 0 0 6px rgba(120,80,0,.5),inset 0 0 0 9px rgba(255,255,255,.4),0 0 55px rgba(255,200,0,.6)}
+@keyframes shine{to{background-position:-250% 0}}
+.goldd .plate{color:#fff6d0;font-weight:700;text-align:center;font-size:1.2rem}
+.opening{animation:op .7s forwards}
+@keyframes op{to{transform:perspective(800px) rotateY(-80deg);opacity:0}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.dead{filter:grayscale(1) brightness(.4);transition:filter .8s}
+button{font:inherit;width:100%;padding:13px;margin-top:8px;border-radius:10px;border:2px solid var(--bd);background:#1a1426;color:var(--fg);cursor:pointer}
+button:active{background:#2a2040}
+button:disabled{opacity:.5}
+button.gold{background:linear-gradient(120deg,#b8860b,#ffd700);color:#2b2118;border-color:#ffd700;font-weight:700}
+.fb{min-height:1.6em;margin-top:10px;text-align:center;font-weight:600}
+.end{text-align:center}
+.big{font-size:4.5rem;line-height:1.2}
+.hide{display:none}
+.pop{animation:pp .6s}
+@keyframes pp{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>🗝️ Առեղծվածային դռները</h1>
+<div class="hud"><span id="prog"></span><span id="lives"></span></div>
+<p class="wh" id="wh"></p>
+<div class="stage" id="stage"><div class="door" id="door"><div class="plate"><p id="q"></p></div><div class="knob"></div></div></div>
+<div id="btns"><button id="bs">Ստորադասական</button><button id="bh">Համադասական</button></div>
+<div class="fb" id="fb"></div>
+<div class="end hide" id="end"></div>
+</main>
+<script>
+var Q=[
+["Երբ մարդու հոգում խաղաղություն է տիրում, նույնիսկ ամենադաժան փոթորիկը չի կարող սասանել նրան։","s"],
+["Ծխի կապույտ քուլաները դանդաղ պարուրում էին ծերունու ճերմակ մորուքը, իսկ նրա աչքերում փայլում էր տարիների խորիմաստ հանգստությունը։","h"],
+["Աշխարհը շտապում էր ու աղմկում իր անվերջ հոգսերի մեջ, սակայն Օհան ապերը գտել էր իր հոգու անդորրը։","h"],
+["Այնտեղ, որտեղ կա փոխադարձ հարգանք ու ներողամտություն, երբեք չի մարի ընտանեկան օջախի կրակը։","s"],
+["Նա լավ գիտեր, որ բարկության պահին ասված մի անզգույշ բառը կարող է քանդել տարիներով կառուցված կամուրջը։","s"],
+["Կրակը մեղմ ճրճռում էր չիբուխի մեջ, ու ծխախոտի քաղցր բույրը խառնվում էր գիշերային ծաղիկների բուրմունքին։","h"],
+["Մարդիկ հաճախ փնտրում են երջանկությունը հեռավոր ափերում, իսկ այն թաքնված է հենց իրենց սրտի խաղաղության մեջ։","h"],
+["Ով կարողանում է տիրապետել իր զայրույթին, նա հաղթում է ամենաուժեղ թշնամուն։","s"],
+["Քամին ցրեց մռայլ ամպերը, և կապույտ երկնակամարում կրկին շողաց կենսատու արևը։","h"],
+["Այս զավակները, իր բոլոր երջանկությունը, հիմա կճնշեին զինքը իրենց 14-15 տարու աղջկան անմեղության ժպիտով, որ հանդիմանությամբ լեցուն կ’երևար իր հայրական աչքին։","s"],
+["Հագուստը տակավին մաքուր կոկիկ էր, ու իր արտաքին տեսքէն ոչ ոք պիտի գուշակէր իր զարհուրելի անկումը։","h"],
+["Շունչ կ’առնէր խեղճ մարդը. բայց գործերը կպակսէին, ավուրչէքը շահիլը տաժանելի տառապանք մը կ’ըլլար, ու պարտքերը կղիզվէին շուրջը, գյուղը, չարշին, ամեն կողմ։","h"],
+["Գիշերները, երբ աղջիկները կաշվին, ամուսինը կմնա դեռ իր վաղամեռիկ կնոջ պատկերին դեմդ, անխոսուկ ու առանձին։","s"],
+["Ու ողորմելի հայրը կխոստանար, ամեն բան կխոստանար, կանուխ պիտի գար ու պտտցնելու պիտի տաներ այս հեք զրկյալ որբերը, որոնց էն աղվոր տարիները չքավորության մեջ կ’անցնեին։","s"],
+["Այն իրիկունը իր պղնձէ փոքրիկ ժամացոյցը ծախեց երեսուն ղրուշի, ու պայուսակը մասամբ գոնէ կրցավ լեցվիլ նորէն։","h"],
+["Հետո անիվներուն փոխ փոխ իր ուշադրութիւնը գրավեց. այս եղանակը իր հետաքրքրութիւնը շարժեց։","h"],
+["Եվ մտածում եմ, որ Ազնոն հիմա դպրոց է գնում և կտուրների վրա ջինջ ձայնով այլևս չի երգում։","s"],
+["Աղեկ օրեր ու գէշ օրեր ունէր այդ տղաքը. տիրոջը պէս ճակատագիր մը հարափոփոխ, եւ անոր պէս հոգի մըն ալ ունէր կարծես։","h"]
+];
+var P=[["#5a3a1e","#2e1b0c"],["#3b4a63","#1c2535"],["#3f5a3a","#1c2c1a"],["#6b2328","#32090d"],["#523a6e","#27183a"],["#2f5a5a","#142b2b"],["#7a4a22","#38200c"],["#4a4f57","#22252a"],["#5e2f55","#2c1228"],["#6a6454","#312e24"]];
+var W=["Դռան հետևից թեթև շշուկ է լսվում…","Մոմի բոցը դողում է։ Ինչ-որ մեկը քեզ նայում է։","Փայտը ճռնչում է, կարծես դուռն ինքն է հարցնում…","Օդը սառել է։ Պատասխանիր զգույշ։","Հեռվում ժամացույց է զարկում։ Մի շտապիր։"];
+var pool,n,lives,busy;
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function hud(){
+  $("prog").textContent="Դուռ "+Math.min(n+1,pool.length)+" / "+pool.length;
+  var s="🕯️";
+  $("lives").textContent=s;
+}
+function paint(){
+  var d=$("door");d.classList.remove("goldd","dead");
+  var c=P[n%P.length];d.style.setProperty("--c1",c[0]);d.style.setProperty("--c2",c[1]);
+  $("q").textContent=pool[n][0];
+  $("wh").textContent=W[n%W.length];
+}
+function enter(){var d=$("door");d.classList.remove("enter");void d.offsetWidth;d.classList.add("enter")}
+function swing(cb){var d=$("door");d.classList.add("opening");setTimeout(function(){d.classList.remove("opening");cb()},700)}
+function start(){
+  pool=shuffle(Q.slice()).slice(0,10);n=0;lives=3;busy=false;
+  $("end").classList.add("hide");$("stage").classList.remove("hide");$("btns").classList.remove("hide");
+  $("fb").textContent="";paint();hud();enter();
+}
+function ans(t){
+  if(busy)return;
+  var fb=$("fb"),d=$("door");
+  if(pool[n][1]===t){
+    busy=true;fb.style.color="var(--ok)";fb.textContent="Դուռը դանդաղ բացվում է…";
+    swing(function(){
+      n++;busy=false;fb.textContent="";
+      if(n>=pool.length){gold()}else{paint();hud();enter()}
+    });
+  }else{
+    busy=true;
+    d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");
+    fb.style.color="var(--bad)";d.classList.add("dead");
+    $("lives").textContent="💨";
+    fb.textContent="Սխալ է։ Մոմը հանգավ, դուռը փակվեց… Սկսում ես նորից։";
+    setTimeout(start,2400);
+  }
+}
+function gold(){
+  var d=$("door");d.classList.add("goldd");
+  $("q").textContent="ՈՍԿԵ ԴՈՒՌ";
+  $("wh").textContent="Բոլոր դռները հետևում են։ Վերջին դուռը սպասում է քեզ։";
+  $("prog").textContent="Վերջին դուռը";
+  $("btns").classList.add("hide");
+  var e=$("end");e.classList.remove("hide");
+  e.innerHTML='<button class="gold" id="g1">Բացիր ոսկե դուռը</button>';
+  $("g1").onclick=function(){
+    swing(function(){
+      $("stage").classList.add("hide");$("wh").textContent="";
+      e.innerHTML='<div class="big pop">🧰</div><p>Դռան հետևում արկղ է։</p><button class="gold" id="g2">Բացիր արկղը</button>';
+      $("g2").onclick=function(){
+        var st="";st="⭐⭐⭐";
+        e.innerHTML='<div class="big pop">👑💎🪙</div><h2>Դու հաղթեցիր։</h2><p style="font-size:1.8rem;margin:4px 0">'+st+'</p><button id="again">Խաղալ նորից</button>';
+        $("again").onclick=start;
+      };
+    });
+  };
+}
+$("bs").onclick=function(){ans("s")};
+$("bh").onclick=function(){ans("h")};
+start();
+</script>
+</body>
+</html>

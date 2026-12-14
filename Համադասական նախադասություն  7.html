@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hy"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Նախադասությունների խաղ</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--gold:#f5c76b;--a:#5eead4;--b:#c4a1ff;--ok:#4ade80;--bad:#fb7185;--ease:cubic-bezier(.22,1,.36,1)}
+html,body{height:100%}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Noto Serif Armenian","Sylfaen",Georgia,serif;color:#f4efe6;background:#0b1026;overflow:hidden;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:620px;height:100%;margin:0 auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:15px;color:inherit;font-family:inherit;transition:transform .3s var(--ease)}
+button.chip{cursor:pointer}.pop{transform:scale(1.18)}
+.bar{height:6px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--a),var(--gold));transition:transform .7s var(--ease)}
+#stage{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
+.glass{background:rgba(14,20,50,.62);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:24px;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+.card{position:relative;padding:26px 20px;touch-action:pan-y;user-select:none;cursor:grab;will-change:transform;transform:translate3d(0,40px,0) scale(.94);opacity:0}
+.card.in{transform:none;opacity:1;transition:transform .6s var(--ease),opacity .5s}
+.card.drag{transition:none;cursor:grabbing}.card.snap{transition:transform .5s var(--ease)}
+.card.out{transition:transform .5s var(--ease),opacity .45s;opacity:0}
+.card h2{margin:0 0 12px;font-size:13px;letter-spacing:.1em;color:#b8c0e0;font-weight:400}
+.q{font-size:clamp(18px,4.6vw,22px);line-height:1.6;margin:0}
+.q mark{background:none;color:var(--gold);border-bottom:2px solid var(--gold)}
+.tag{position:absolute;top:14px;padding:5px 12px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;color:#0b1026;pointer-events:none}
+.tl{left:12px;background:var(--a)}.tr{right:12px;background:var(--b)}
+.hint{text-align:center;font-size:13px;color:#b8c0e0;flex:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+button.opt{font:inherit;font-size:clamp(15px,4.4vw,18px);color:#0b1026;border:0;border-radius:18px;padding:16px 6px;cursor:pointer;font-weight:700;min-height:62px;transition:transform .25s var(--ease),filter .3s,box-shadow .3s}
+button.opt:active{transform:scale(.95)}button.opt:disabled{cursor:default;filter:saturate(.4) brightness(.65)}
+.A{background:linear-gradient(135deg,var(--a),#38bdf8)}.B{background:linear-gradient(135deg,var(--b),#f0abfc)}
+button.opt.right{filter:none;box-shadow:0 0 0 3px var(--ok),0 0 28px var(--ok)}
+.fb{padding:16px 18px;font-size:16px;line-height:1.55;opacity:0;transform:translateY(24px);transition:transform .55s var(--ease),opacity .4s}
+.fb.in{opacity:1;transform:none}.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.next{font:inherit;font-size:17px;background:var(--gold);color:#251a00;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;font-weight:700;margin-top:12px;transition:transform .25s var(--ease)}
+.next:active{transform:scale(.95)}
+.panel{padding:26px 20px;text-align:center;animation:rise .7s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.97)}}
+h1{margin:0 0 8px;font-size:28px;color:var(--gold)}.big{font-size:54px;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.legend{display:grid;gap:8px;font-size:15px;line-height:1.45;text-align:left;margin:14px 0}
+.legend div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<main>
+<div class="top"><span class="chip" id="sc">⭐ 0</span><span class="chip" id="st">🔥 0</span><button class="chip" id="snd">🔊 Երաժշտություն</button></div>
+<div class="bar"><i id="pb"></i></div>
+<div id="stage"></div>
+</main>
+<script>
+const D=[
+["Փոշի չէր բարձրանում գետնից և թվում էր, թե ձիու արագավազ ոտները չեն դիպչում գետնին, և պայտերը զրնգում են օդի մեջ։","S","«թե» շաղկապով կախյալ մաս կա՝ «թվում էր, թե…»։",["թե"]],
+["Նրանք իջնում էին բարձր լեռներից, որոնց գոգերում, ինչպես լեռնային արծվի բները, ծվարել են քարակոփ գյուղերը։","S","«որոնց» հարաբերական դերանունը կապում է կախյալ մասը գլխավորին։",["որոնց"]],
+["Նրանք ելնում էին մթին ձորերից, ուր խավար խեղճություն կար։","S","«ուր» շաղկապական բառով կախյալ մաս է՝ տեղի իմաստով։",["ուր"]],
+["Բայց և այնպես մի խորհրդավոր ակնածանք էր ապրում, երբ երեկոյան երգում էին զանգերը, երգում էր և հին դուռը, բլուրների և աշխարհի վրա իջնում էր մի խաղաղ երեկո, ճախրում էին ոսկեթև աղավնիները։","S","«երբ»-ով սկսվող մասը կախյալ է՝ ժամանակի իմաստով։",["երբ"]],
+["Եկեղեցի չէր գնում, ո՛չ աղոթք գիտեր, ո՛չ ծանոթ էր եկեղեցական ծեսերի։","C","Մասերը հավասար են՝ «ո՛չ… ո՛չ» կրկնվող շաղկապներով։",["ո՛չ"]],
+["Գյուղում մեկ-մեկ հանգչում էին կրակները, և կրակների հետ լռում էին ձայներ։","C","Երկու մասը հավասար է և կապվում է «և» շաղկապով։",[]],
+["Հիմա կզրնգան գերանդիները, լորը կթռչի խոտերի միջից, և լեռնային կաքավը կկարդա կանաչ սաղմոսը։","C","Երեք հավասար մաս՝ ստորակետով և «և» շաղկապով։",[]],
+["Հեռվից խաղալով և խայտալով վազում էր սպիտակ ձին, քամին փռփռացնում էր բաշը, և ձին լայն կրծքով ճեղքում էր լեռնային օդի սառն ալիքները։","C","Մասերը իրար չեն ենթարկվում, հավասար են։",[]],
+["Ձիերն իրար հետ կռվում էին. ամեն անկյունից վրնջոցի ձայն էր լսվում։","C","Երկու անկախ մաս՝ առանց շաղկապի, կետադրությամբ կապված։",[]],
+["Սիմոնն արագ արձակեց կապերը, սանձը, ինքը կիսով չափ մտավ ջուրը և գոռալով, աղերսելով, հրելով ու քաշելով մի կերպ բարձրացրեց ձիուն։","C","Այս նախադասության մասերը հավասար են, կախյալ մաս չկա։",[]],
+["Մեկի առաջ խոտ էր, մյուսինը՝ հարդ, երրորդը նեղվում էր քաղցից, շոգից և անսովոր միջավայրից։","C","Մասերը հավասար են՝ թվարկվում են ստորակետով։",[]]
+];
+const NAME={C:"Համադասական",S:"Ստորադասական"};
+const $=id=>document.getElementById(id),stage=$("stage");
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const raf=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+let Q,i,total,score,shown,streak,best,hits,locked,card,retried;
+
+/* ---------- Sound ---------- */
+let ac,master,padG,music=true,chordT;
+const CH=[[110,164.8,220,277.2],[98,146.8,196,246.9],[87.3,130.8,174.6,220],[98,146.8,196,293.7]];
+function initAudio(){
+  if(ac)return;
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+    padG=ac.createGain();padG.gain.value=0;
+    const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=650;f.connect(padG);padG.connect(master);
+    window.oscs=CH[0].map((fr,k)=>{const o=ac.createOscillator();o.type=k%2?"triangle":"sine";o.frequency.value=fr;
+      const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.06+k*.03;lg.gain.value=4;l.connect(lg);lg.connect(o.detune);l.start();
+      o.connect(f);o.start();return o});
+    padG.gain.setTargetAtTime(music?.06:0,ac.currentTime,1.5);
+    let c=0;chordT=setInterval(()=>{c=(c+1)%CH.length;oscs.forEach((o,k)=>o.frequency.setTargetAtTime(CH[c][k],ac.currentTime,1.2))},7000);
+  }catch(e){}
+}
+function tone(fr,t,d,type,v){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+  o.type=type||"sine";o.frequency.value=fr;
+  g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v||.18,n+.02);g.gain.exponentialRampToValueAtTime(.0005,n+d);
+  o.connect(g);g.connect(master);o.start(n);o.stop(n+d+.05);
+}
+const sfx={
+ ok(){[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f,k*.07,.55,"triangle",.17))},
+ no(){tone(196,0,.4,"triangle",.14);tone(147,.14,.5,"triangle",.14)},
+ tap(){tone(700,0,.1,"sine",.09)},
+ whoosh(){tone(420,0,.18,"sine",.06);tone(280,.05,.2,"sine",.05)},
+ win(){[523,659,784,1047,784,1047,1319].forEach((f,k)=>tone(f,k*.13,.7,"triangle",.16))}
+};
+$("snd").onclick=()=>{initAudio();music=!music;$("snd").textContent=music?"🔊 Երաժշտություն":"🔇 Երաժշտություն";
+  if(padG)padG.gain.setTargetAtTime(music?.06:0,ac.currentTime,.4)};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+
+/* ---------- Game ---------- */
+function intro(){
+  stage.innerHTML=`<div class="panel glass"><div class="big">🏔️🐎</div><h1>Ի՞նչ նախադասություն է</h1>
+  <div class="legend"><div><b style="color:var(--a)">Համադասական</b>՝ քաշիր քարտը <b>ձախ</b>։</div>
+  <div><b style="color:var(--b)">Ստորադասական</b>՝ քաշիր քարտը <b>աջ</b>։</div></div>
+  <p style="margin:0 0 4px;font-size:14px;color:#b8c0e0">Կարող ես նաև սեղմել կոճակները կամ ստեղները ← →</p>
+  <button class="next" id="go">Սկսել ▶</button></div>`;
+  $("go").onclick=()=>{initAudio();sfx.tap();start()};
+}
+function start(){Q=shuffle(D);total=Q.length;i=0;score=0;shown=0;streak=0;best=0;hits=0;retried=new Set();hud(true);show()}
+function hud(p){$("sc").textContent="⭐ "+Math.round(shown);$("st").textContent="🔥 "+streak;
+  $("pb").style.transform="scaleX("+(i/total)+")";if(p){const s=$("st");s.classList.add("pop");setTimeout(()=>s.classList.remove("pop"),300)}}
+function tween(){const d=score-shown;if(Math.abs(d)<.5){shown=score;hud();return}shown+=d*.15;hud();requestAnimationFrame(tween)}
+async function show(){
+  locked=false;const q=Q[i];
+  stage.innerHTML=`<div class="card glass" id="cd"><span class="tag tl">Համադասական</span><span class="tag tr">Ստորադասական</span>
+  <h2>ՀԱՐՑ ${i+1} / ${total}</h2><p class="q" id="qt">${q[0]}</p></div>
+  <div class="hint" id="hn">← Համադասական &nbsp;·&nbsp; Ստորադասական →</div>
+  <div class="btns" id="bt"><button class="opt A" data-k="C">Համադասական</button><button class="opt B" data-k="S">Ստորադասական</button></div>`;
+  card=$("cd");
+  stage.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.k,b.dataset.k==="C"?-1:1));
+  bindDrag();await raf();card.classList.add("in");
+}
+function bindDrag(){
+  let sx=0,dx=0,on=false;const tl=card.querySelector(".tl"),tr=card.querySelector(".tr");
+  card.onpointerdown=e=>{if(locked)return;on=true;sx=e.clientX;dx=0;card.classList.remove("snap","in");card.classList.add("drag");card.setPointerCapture(e.pointerId)};
+  card.onpointermove=e=>{if(!on)return;dx=e.clientX-sx;
+    card.style.transform=`translate3d(${dx}px,${Math.abs(dx)*.06}px,0) rotate(${dx*.04}deg)`;
+    const p=Math.min(Math.abs(dx)/110,1);tl.style.opacity=dx<0?p:0;tr.style.opacity=dx>0?p:0};
+  const up=()=>{if(!on)return;on=false;card.classList.remove("drag");
+    if(Math.abs(dx)>90){answer(dx<0?"C":"S",dx<0?-1:1,true)}
+    else{card.classList.add("snap");card.style.transform="";tl.style.opacity=tr.style.opacity=0}};
+  card.onpointerup=up;card.onpointercancel=up;
+}
+function mark(q){let t=q[0];q[3].forEach(w=>{t=t.split(w).join("<mark>"+w+"</mark>")});return t}
+async function answer(k,dir,swiped){
+  if(locked)return;locked=true;initAudio();
+  const q=Q[i],ok=k===q[1];
+  stage.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.k===q[1])x.classList.add("right")});
+  sfx.whoosh();
+  card.classList.remove("drag","snap","in");
+  card.style.opacity="";card.classList.add("out");
+  card.style.transform=`translate3d(${dir*140}px,-20px,0) rotate(${dir*10}deg) scale(.92)`;
+  if(ok){score+=10+Math.min(streak,5)*2;streak++;best=Math.max(best,streak);hits++;sfx.ok();burst(34,ok);buzz(20)}
+  else{streak=0;sfx.no();buzz([40,40,40]);if(!retried.has(i)&&!q.r){q.r=1;Q.push(q);total++}}
+  i++;hud(true);tween();
+  await new Promise(r=>setTimeout(r,380));
+  const last=i>=total;
+  stage.innerHTML=`<div class="card glass in" style="cursor:default"><h2>ՊԱՏԱՍԽԱՆ</h2><p class="q">${q[0]}</p></div>
+  <div class="fb glass" id="fb"><b class="${ok?"ok":"no"}">${ok?"Ճիշտ է։ ✨":"Սխալ է։ Ճիշտ պատասխանը՝ "+NAME[q[1]]+"։"}</b><br>
+  <button class="next" id="nx">${last?"Արդյունք 🏆":"Հաջորդը ▶"}</button></div>`;
+  await raf();$("fb").classList.add("in");
+  $("nx").onclick=()=>{sfx.tap();last?end():show()};
+  $("nx").focus({preventScroll:true});
+}
+function end(){
+  const pct=Math.round(hits/D.length*100);
+  const m=pct>=100?"Փայլուն ես։ Առանց սխալի։":pct>=70?"Շատ լավ արդյունք։":"Փորձիր կրկին, ամեն անգամ ավելի լավ կլինի։";
+  sfx.win();burst(110,true);hud();$("pb").style.transform="scaleX(1)";
+  stage.innerHTML=`<div class="panel glass"><div class="big">🏆</div><h1>${score} միավոր</h1>
+  <p style="line-height:1.7;margin:0 0 6px">${m}<br>Ճիշտ պատասխաններ՝ ${hits} (${total} հարցից)<br>Լավագույն շարքը՝ 🔥 ${best}</p>
+  <button class="next" id="re">Նորից խաղալ ↻</button></div>`;
+  $("re").onclick=()=>{sfx.tap();start()};
+}
+addEventListener("keydown",e=>{
+  if(!card||locked||!$("bt"))return;
+  if(e.key==="ArrowLeft")answer("C",-1);if(e.key==="ArrowRight")answer("S",1)});
+
+/* ---------- Background ---------- */
+const cv=$("bg"),cx=cv.getContext("2d",{alpha:false});
+let W,H,dpr,layers=[],stars=[],fl=[],sp=[],glow,moon,sky,shoot=null;
+function sprite(sz,col){const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d"),g=x.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz/2);
+  g.addColorStop(0,col);g.addColorStop(.25,col.replace(/[\d.]+\)$/,".35)"));g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,sz,sz);return c}
+function size(){
+  dpr=Math.min(devicePixelRatio||1,2);W=cv.width=Math.round(innerWidth*dpr);H=cv.height=Math.round(innerHeight*dpr);
+  sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#0b1026");sky.addColorStop(.5,"#2a1f5c");sky.addColorStop(1,"#c2577a");
+  glow=sprite(48,"rgba(245,199,107,1)");moon=sprite(260,"rgba(255,246,214,1)");
+  layers=[[.62,50,"#3b2a6b",1,6],[.72,40,"#241a4d",3,10],[.84,30,"#120d2e",5,16]].map(([b,a,col,o,spd],n)=>{
+    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle=col;x.beginPath();x.moveTo(0,H);
+    for(let px=0;px<=W;px+=6){const u=px/W*Math.PI*2;
+      const y=H*b+(Math.sin(u*2+o)*a+Math.sin(u*5+o*2)*a*.4+Math.sin(u*9+o)*a*.15)*dpr;x.lineTo(px,y)}
+    x.lineTo(W,H);x.fill();return{c,spd:spd*dpr,x:0}});
+  stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H*.55,r:(Math.random()*1.4+.4)*dpr,p:Math.random()*6.3,s:.6+Math.random()*1.4}));
+  fl=Array.from({length:22},()=>({x:Math.random()*W,y:H*(.6+Math.random()*.4),v:Math.random()*6.3,s:12+Math.random()*18}));
+}
+addEventListener("resize",size);size();
+function burst(n,good){for(let k=0;k<n&&sp.length<220;k++){const a=Math.random()*6.283,s=(2+Math.random()*7)*dpr;
+  sp.push({x:W/2,y:H*.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*dpr,l:1,c:Math.random()<.5?"#f5c76b":"#5eead4"})}}
+let last=0,run=true;
+document.addEventListener("visibilitychange",()=>{run=!document.hidden;if(run){last=0;requestAnimationFrame(frame)}});
+function frame(ms){
+  if(!run)return;
+  const dt=last?Math.min((ms-last)/1000,.05):.016;last=ms;const t=ms/1000;
+  cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+  for(const s of stars){cx.globalAlpha=.35+.65*(.5+.5*Math.sin(t*s.s+s.p));cx.fillStyle="#fff";cx.fillRect(s.x,s.y,s.r,s.r)}
+  cx.globalAlpha=1;
+  if(!shoot&&Math.random()<dt*.12)shoot={x:W*(.2+Math.random()*.6),y:H*.05,l:1};
+  if(shoot){cx.strokeStyle="rgba(255,255,255,"+shoot.l+")";cx.lineWidth=2*dpr;cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(shoot.x-60*dpr,shoot.y-28*dpr);cx.stroke();
+    shoot.x+=520*dpr*dt;shoot.y+=240*dpr*dt;shoot.l-=dt*1.4;if(shoot.l<=0)shoot=null}
+  const ms2=130*dpr;cx.drawImage(moon,W*.82-ms2,H*.14-ms2,ms2*2,ms2*2);
+  for(const L of layers){L.x=(L.x+L.spd*dt)%W;cx.drawImage(L.c,-L.x,0);cx.drawImage(L.c,W-L.x,0)}
+  for(const f of fl){f.v+=dt*1.2;f.x+=Math.sin(f.v)*f.s*dt*dpr;f.y+=Math.cos(f.v*.7)*8*dt*dpr;
+    if(f.x<0)f.x=W;if(f.x>W)f.x=0;cx.globalAlpha=.35+.65*(.5+.5*Math.sin(t*2+f.v*3));
+    const g=18*dpr;cx.drawImage(glow,f.x-g,f.y-g,g*2,g*2)}
+  cx.globalAlpha=1;
+  for(let k=sp.length-1;k>=0;k--){const p=sp[k];p.x+=p.vx;p.y+=p.vy;p.vy+=9*dpr*dt;p.vx*=.985;p.l-=dt*.9;
+    if(p.l<=0){sp.splice(k,1);continue}cx.globalAlpha=p.l;cx.fillStyle=p.c;const z=4*dpr*p.l+1;cx.fillRect(p.x,p.y,z,z)}
+  cx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+intro();
+</script></body></html>

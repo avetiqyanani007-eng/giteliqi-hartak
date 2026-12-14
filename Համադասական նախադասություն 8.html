@@ -1,0 +1,604 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Համադասական և ստորադասական</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&display=swap">
+<style>
+/* Layout: one centered column on a light blue ground. A white card holds the sentence; two big answer buttons sit under it; feedback replaces the buttons. */
+:root {
+  color-scheme: light;
+  --sky: #cfe9f9;
+  --sky-deep: #9fd0ee;
+  --card: #f7fcff;
+  --ink: #0f2a43;
+  --muted: #3f6483;
+  --coord: #1f7a8c;
+  --sub: #b4541a;
+  --good: #1d7a46;
+  --bad: #b3261e;
+  --mark: #ffe08a;
+  --night: #070d1a;
+  --font: "Noto Sans Armenian", "Segoe UI", system-ui, sans-serif;
+}
+html, body { min-height: 100%; }
+body {
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { width: min(100%, 560px); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.hearts { letter-spacing: 3px; color: var(--bad); font-size: 20px; }
+.hearts .off { color: var(--sky-deep); }
+.progress { height: 8px; background: var(--sky-deep); border-radius: 99px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .3s; }
+.card { background: var(--card); border-radius: 16px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card h1 { margin: 0; font-size: clamp(26px, 7vw, 34px); font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.card h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.sentence { font-size: clamp(20px, 5.4vw, 26px); font-weight: 600; line-height: 1.45; margin: 0; text-wrap: pretty; }
+.sentence mark { background: var(--mark); color: var(--ink); border-radius: 4px; padding: 0 3px; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ans { font: inherit; font-weight: 800; font-size: 17px; border: 0; border-radius: 12px; padding: 16px 10px; cursor: pointer; color: #fff; min-width: 0; overflow-wrap: anywhere; }
+.ans small { display: block; font-weight: 400; font-size: 12px; opacity: .9; margin-top: 2px; }
+.ans.coord { background: var(--coord); }
+.ans.sub { background: var(--sub); }
+.btn { font: inherit; font-weight: 800; font-size: 18px; background: var(--ink); color: #fff; border: 0; border-radius: 12px; padding: 13px 28px; cursor: pointer; align-self: flex-start; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.fb { display: flex; flex-direction: column; gap: 10px; }
+.fb .verdict { font-weight: 800; font-size: 19px; }
+.fb .verdict.ok { color: var(--good); }
+.fb .verdict.no { color: var(--bad); }
+.fb p { margin: 0; }
+.tag { display: inline-block; font-weight: 800; color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 14px; }
+.tag.coord { background: var(--coord); }
+.tag.sub { background: var(--sub); }
+.rules { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.rule { border-left: 5px solid; padding: 2px 0 2px 12px; }
+.rule.coord { border-color: var(--coord); }
+.rule.sub { border-color: var(--sub); }
+.rule b { display: block; }
+.rule span { color: var(--muted); font-size: 15px; }
+.levels { display: flex; gap: 8px; flex-wrap: wrap; }
+.lvl { font: inherit; font-weight: 600; background: transparent; color: var(--ink); border: 2px solid var(--sky-deep); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.lvl[aria-pressed="true"] { background: var(--ink); color: var(--sky); border-color: var(--ink); }
+.hint { color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+@media (max-width: 380px) { .answers { grid-template-columns: 1fr; } }
+
+/* Motion and effects */
+.app { margin-top: 44px; }
+.card.enter { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.card.shake { animation: shake .45s ease-in-out; }
+.card.pulse { animation: pulse .5s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes pulse { 40% { transform: scale(1.02); box-shadow: 0 0 0 8px rgba(29, 122, 70, .22); } }
+.sentence.swap { animation: swap .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes swap { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+.sentence mark { animation: markin .6s ease-out both; }
+@keyframes markin { from { background-color: transparent; } }
+.answers, .fb { animation: rise .4s cubic-bezier(.2, .8, .2, 1) both; }
+.ans, .btn, .lvl { transition: transform .15s ease, box-shadow .15s ease, filter .15s ease, background-color .2s ease, color .2s ease; }
+.ans { box-shadow: 0 4px 0 rgba(15, 42, 67, .28); }
+.ans:hover, .btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+.ans:active, .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 42, 67, .28); }
+.lvl:hover { border-color: var(--ink); }
+.progress i { transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.hearts span { display: inline-block; transition: color .3s ease; }
+.hearts span.pop { animation: heartbreak .6s ease-out; }
+@keyframes heartbreak { 0% { transform: scale(1.8) rotate(-14deg); color: var(--bad); } 100% { transform: none; } }
+#score { display: inline-block; }
+#score.bump { animation: bump .4s ease-out; }
+@keyframes bump { 40% { transform: scale(1.5); color: var(--good); } }
+.mlist { display: flex; flex-direction: column; gap: 10px; }
+.mlist h2 { margin: 0; }
+.mitem { background: #e6f2fb; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; animation: rise .4s cubic-bezier(.2, .8, .2, 1) both; }
+.mitem p { margin: 0; overflow-wrap: anywhere; }
+.mitem .ms { font-weight: 600; }
+.mitem .mw { color: var(--muted); font-size: 15px; }
+.mbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.alt { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: 11px 24px; }
+.timer { display: flex; align-items: center; gap: 10px; }
+.timer .track { flex: 1; height: 10px; background: #d6e6f2; border-radius: 99px; overflow: hidden; }
+.timer .track i { display: block; height: 100%; width: 100%; transform-origin: left center; background: var(--coord); border-radius: 99px; transition: background-color .3s ease; }
+.timer.low .track i { background: var(--bad); }
+.timer b { min-width: 2.4ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; transition: color .3s ease; }
+.timer.low b { color: var(--bad); animation: tickpulse 1s ease-in-out infinite; }
+.timer.low .track { animation: tremble .18s linear infinite; }
+@keyframes tremble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes tickpulse { 50% { transform: scale(1.25); } }
+.settings { display: flex; gap: 8px; flex-wrap: wrap; }
+.snd { position: fixed; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(12px, env(safe-area-inset-right, 0px)); width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--ink); color: var(--sky); font: inherit; font-size: 20px; cursor: pointer; transition: opacity .2s, transform .15s; }
+.snd:hover { transform: scale(1.08); }
+.snd[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .drift, .flash { animation: none !important; } }
+
+/* Night scene: dark sky, clouds, mountains, houses, rain */
+.app { position: relative; z-index: 2; }
+.bar { color: var(--sky); }
+.bar b { color: #fff; }
+.hearts .off { color: #3a4f6b; }
+.progress { background: rgba(207, 233, 249, .22); }
+.progress i { background: var(--sky); }
+.snd { background: var(--sky); color: var(--ink); }
+.scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: linear-gradient(#050a14 0%, #0d1830 45%, #1b2c4d 80%, #243a5e 100%); }
+.scene .clouds { position: absolute; top: 0; left: 0; width: 100%; height: 30vh; }
+.scene .land { position: absolute; left: 0; bottom: 0; width: 100%; height: 62vh; }
+.scene #rain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drift { animation: drift 40s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
+.flash { position: absolute; inset: 0; background: #cfe0ff; opacity: 0; animation: flash 13s infinite; }
+@keyframes flash { 0%, 91% { opacity: 0; } 92% { opacity: .32; } 93% { opacity: .04; } 94% { opacity: .24; } 98%, 100% { opacity: 0; } }
+.win { fill: #ffd27a; filter: drop-shadow(0 0 3px rgba(255, 210, 122, .85)); }
+.win.off { fill: #1a2540; filter: none; }
+</style>
+
+<div class="scene" aria-hidden="true">
+  <svg class="clouds" viewBox="0 0 1200 220" preserveAspectRatio="none">
+    <defs><filter id="blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+    <g class="drift" filter="url(#blur)" fill="#121c33">
+      <ellipse cx="180" cy="70" rx="260" ry="46"/><ellipse cx="520" cy="40" rx="300" ry="50"/>
+      <ellipse cx="900" cy="80" rx="280" ry="52"/><ellipse cx="1150" cy="40" rx="200" ry="40"/>
+    </g>
+  </svg>
+  <svg class="land" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7f9cc4" stop-opacity="0"/><stop offset=".55" stop-color="#7f9cc4" stop-opacity=".16"/><stop offset="1" stop-color="#7f9cc4" stop-opacity="0"/>
+      </linearGradient>
+      <g id="house"><rect x="0" y="0" width="60" height="42" fill="#0c1629"/><polygon points="-7,0 30,-26 67,0" fill="#08101f"/><rect x="46" y="-24" width="8" height="14" fill="#08101f"/><rect class="win" x="10" y="13" width="12" height="13"/><rect class="win" x="38" y="13" width="12" height="13"/></g>
+      <g id="house2"><rect x="0" y="0" width="60" height="42" fill="#0c1629"/><polygon points="-7,0 30,-26 67,0" fill="#08101f"/><rect x="6" y="-22" width="8" height="12" fill="#08101f"/><rect class="win off" x="10" y="13" width="12" height="13"/><rect class="win" x="38" y="13" width="12" height="13"/></g>
+      <g id="pine"><polygon points="0,-34 -11,-8 11,-8" fill="#070e1c"/><polygon points="0,-20 -14,6 14,6" fill="#070e1c"/><rect x="-2" y="6" width="4" height="8" fill="#070e1c"/></g>
+    </defs>
+    <path d="M0 300 L120 190 L220 260 L350 140 L480 250 L560 200 L700 120 L840 240 L940 180 L1080 250 L1200 200 L1200 500 L0 500 Z" fill="#1a2a47"/>
+    <polygon points="350,140 480,250 390,250" fill="#243962" opacity=".7"/>
+    <polygon points="700,120 840,240 745,240" fill="#243962" opacity=".7"/>
+    <polygon points="120,190 220,260 160,260" fill="#243962" opacity=".6"/>
+    <path d="M0 360 L100 280 L210 340 L330 250 L450 340 L560 290 L690 350 L800 270 L930 350 L1050 300 L1200 360 L1200 500 L0 500 Z" fill="#121e36"/>
+    <rect x="0" y="300" width="1200" height="150" fill="url(#mist)"/>
+    <use href="#house" transform="translate(70 400)"/>
+    <use href="#house2" transform="translate(200 408) scale(.8)"/>
+    <use href="#house" transform="translate(350 396) scale(1.1)"/>
+    <use href="#house2" transform="translate(520 404) scale(.9)"/>
+    <use href="#house" transform="translate(700 398) scale(1.15)"/>
+    <use href="#house2" transform="translate(880 408) scale(.85)"/>
+    <use href="#house" transform="translate(1030 394)"/>
+    <use href="#house2" transform="translate(1130 400) scale(.8)"/>
+    <path d="M0 440 Q150 405 330 428 T640 420 T960 424 T1200 410 L1200 500 L0 500 Z" fill="#0a1222"/>
+    <use href="#pine" transform="translate(30 436)"/>
+    <use href="#pine" transform="translate(150 428) scale(.8)"/>
+    <use href="#pine" transform="translate(285 432) scale(1.1)"/>
+    <use href="#pine" transform="translate(450 428)"/>
+    <use href="#pine" transform="translate(610 426) scale(.9)"/>
+    <use href="#pine" transform="translate(790 424) scale(1.2)"/>
+    <use href="#pine" transform="translate(950 428) scale(.85)"/>
+    <use href="#pine" transform="translate(1085 420)"/>
+    <use href="#pine" transform="translate(1175 416) scale(1.1)"/>
+  </svg>
+  <canvas id="rain"></canvas>
+  <div class="flash"></div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Երաժշտություն">♪</button>
+<div class="app">
+  <div class="bar" id="bar" hidden>
+    <span>Հարց՝ <b id="num">1</b>/<span id="total">10</span></span>
+    <span>Միավոր՝ <b id="score">0</b></span>
+    <span class="hearts" id="hearts" aria-label="Կյանքեր"></span>
+  </div>
+  <div class="progress" id="prog" hidden><i id="progbar"></i></div>
+
+  <section class="card" id="play" hidden>
+    <div class="timer" id="timer" aria-label="Մնացած ժամանակ">
+      <div class="track"><i id="tbar"></i></div>
+      <b id="tsec">20</b>
+    </div>
+    <h2>Այս նախադասությունը՝</h2>
+    <p class="sentence" id="sentence"></p>
+    <div class="answers" id="answers">
+      <button class="ans coord" type="button" data-a="c">Համադասական<small>1</small></button>
+      <button class="ans sub" type="button" data-a="s">Ստորադասական<small>2</small></button>
+    </div>
+    <div class="fb" id="fb" hidden>
+      <div class="verdict" id="verdict"></div>
+      <p id="why"></p>
+      <button class="btn" id="next" type="button">Հաջորդը</button>
+    </div>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <h1 id="etitle"></h1>
+    <p id="etext"></p>
+    <div class="mlist" id="mlist" hidden></div>
+    <div class="mbtns">
+      <button class="btn" id="retry" type="button" hidden>Սխալները նորից խաղալ</button>
+      <button class="btn" id="again" type="button">Նորից խաղալ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var C = 'c', S = 's';
+  var POOL = [
+    { t: 'Առավոտյան արևի առաջին շողերը ոսկեզօծել էին լեռների կատարները, և զով զեփյուռը մեղմորեն օրորում էր արտերի հասկերը։', k: ['և'], a: C, w: '«ԵՒ» շաղկապով միացած երկու մասը հավասար են, ոչ մեկը մյուսից կախված չէ։' },
+    { t: 'Ծխի կապույտ քուլաները դանդաղ պարուրում էին ծերունու ճերմակ մորուքը, իսկ նրա աչքերում փայլում էր տարիների խորիմաստ հանգստությունը։', k: ['իսկ'], a: C, w: '«Իսկ» շաղկապը զուգադրում է երկու հավասար մաս։' },
+    { t: 'Աշխարհը շտապում էր ու աղմկում իր անվերջ հոգսերի մեջ, սակայն Օհան ապերը գտել էր իր հոգու անդորրը։', k: ['սակայն'], a: C, w: '«Սակայն» հակադրական շաղկապ է, երկու մասն էլ հավասար են։' },
+    { t: 'Կրակը մեղմ ճրճռում էր չիբուխի մեջ, ու ծխախոտի քաղցր բույրը խառնվում էր գիշերային ծաղիկների բուրմունքին։', k: ['ու'], a: C, w: '«Ու» շաղկապը միացնում է երկու հավասար մաս։' },
+    { t: 'Մարդիկ հաճախ փնտրում են երջանկությունը հեռավոր ափերում, իսկ այն թաքնված է հենց իրենց սրտի խաղաղության մեջ։', k: ['իսկ'], a: C, w: '«Իսկ» շաղկապը հակադրում է երկու հավասար մաս, որոնցից ոչ մեկը մյուսից կախված չէ։' },
+    { t: 'Քամին ցրեց մռայլ ամպերը, և կապույտ երկնակամարում կրկին շողաց կենսատու արևը։', k: ['և'], a: C, w: '«ԵՒ» շաղկապով միացած երկու մասը հավասար են։' },
+    { t: 'Երբ մարդու հոգում խաղաղություն է տիրում, նույնիսկ ամենադաժան փոթորիկը չի կարող սասանել նրան։', k: ['Երբ'], a: S, w: '«Երբ»-ով սկսվող մասը ժամանակ է ցույց տալիս և կախված է գլխավոր մասից։' },
+    { t: 'Այնտեղ, որտեղ կա փոխադարձ հարգանք ու ներողամտություն, երբեք չի մարի ընտանեկան օջախի կրակը։', k: ['որտեղ'], a: S, w: '«Որտեղ»-ով մասը տեղ է ցույց տալիս և կախված է գլխավոր մասից, ուրեմն ստորադաս է։' },
+    { t: 'Նա լավ գիտեր, որ բարկության պահին ասված մի անզգույշ բառը կարող է քանդել տարիներով կառուցված կամուրջը։', k: ['որ'], a: S, w: '«Որ» շաղկապով երկրորդ մասը բացատրում է գլխավորը (նա ի՞նչ գիտեր), ուրեմն կախված է նրանից։' },
+    { t: 'Ով կարողանում է տիրապետել իր զայրույթին, նա հաղթում է ամենաուժեղ թշնամուն։', k: ['Ով', 'նա'], a: S, w: '«Ով»-ով սկսվող մասը կախված է գլխավոր մասից և նշում է, թե ով է հաղթում։' }
+  ];
+  var NAME = { c: 'Համադասական', s: 'Ստորադասական' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var qs, idx, lives, score, count = 10, best = 0, answered = false;
+  try { best = parseInt(localStorage.getItem('syntax-best') || '0', 10) || 0; } catch (e) {}
+
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- animation helpers ---------- */
+  function enter(el) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+  function once(el, cls) { el.classList.remove('enter', 'shake', 'pulse'); void el.offsetWidth; el.classList.add(cls); }
+  function shake() { once($('play'), 'shake'); }
+  function pulse() { once($('play'), 'pulse'); }
+  function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  /* ---------- particles ---------- */
+  var fx = $('fx'), fctx = fx.getContext('2d'), parts = [], raf = 0;
+  var COLS = ['#1f7a8c', '#b4541a', '#ffe08a', '#7fd1ff', '#1d7a46', '#ffffff'];
+  function fit() {
+    var d = window.devicePixelRatio || 1;
+    fx.width = Math.round(innerWidth * d); fx.height = Math.round(innerHeight * d);
+    fctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  window.addEventListener('resize', fit); fit();
+  function loop() {
+    fctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(function (p) { return p.l > 0 && p.y < innerHeight + 30; });
+    parts.forEach(function (p) {
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.l -= p.d;
+      fctx.save(); fctx.globalAlpha = Math.max(0, Math.min(1, p.l * 2));
+      fctx.translate(p.x, p.y); fctx.rotate(p.r); fctx.fillStyle = p.c;
+      fctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); fctx.restore();
+    });
+    raf = parts.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) fctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  function burst(x, y, n) {
+    if (reduce) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, g: 0.18, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: COLS[i % COLS.length], l: 1, d: 0.018 });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function confetti() {
+    if (reduce) return;
+    for (var k = 0; k < 110; k++) {
+      parts.push({ x: Math.random() * innerWidth, y: -10 - Math.random() * innerHeight * 0.4, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3, g: 0.04, s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: COLS[k % COLS.length], l: 1, d: 0.004 });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- rain ---------- */
+  var rn = $('rain'), rctx = rn.getContext('2d'), drops = [], rainRaf = 0;
+  function newDrop(anywhere) {
+    var z = Math.random();
+    return { x: Math.random() * (innerWidth + 120) - 20, y: anywhere ? Math.random() * innerHeight : -30, l: 10 + z * 16, v: 11 + z * 11, z: z };
+  }
+  function rainDraw(step) {
+    rctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var pass = 0; pass < 2; pass++) {
+      rctx.beginPath();
+      rctx.lineWidth = pass ? 1.3 : 1;
+      rctx.strokeStyle = pass ? 'rgba(190, 212, 240, .42)' : 'rgba(170, 195, 230, .22)';
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        if ((d.z >= 0.5 ? 1 : 0) !== pass) continue;
+        rctx.moveTo(d.x, d.y); rctx.lineTo(d.x - d.l * 0.2, d.y + d.l);
+        if (step) {
+          d.y += d.v; d.x -= d.v * 0.2;
+          if (d.y > innerHeight + 30 || d.x < -60) drops[i] = newDrop(false);
+        }
+      }
+      rctx.stroke();
+    }
+  }
+  function rainLoop() { rainDraw(true); rainRaf = requestAnimationFrame(rainLoop); }
+  function rainFit() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    rn.width = Math.round(innerWidth * dpr); rn.height = Math.round(innerHeight * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(60, Math.min(Math.round(innerWidth * innerHeight / 7000), 320));
+    drops = [];
+    for (var i = 0; i < n; i++) drops.push(newDrop(true));
+    if (reduce) rainDraw(false);
+  }
+  window.addEventListener('resize', rainFit);
+  rainFit();
+  if (!reduce) rainLoop();
+
+  /* ---------- sound: effects and music, synthesized with Web Audio ---------- */
+  var AC = null, master, musicGain, sfxGain, musicOn = true, sfxOn = true, mTimer = null, nextT = 0, nIdx = 0;
+  var noiseSrc = null;
+  /* Slow rainy-night loop: Am7, Fmaj7, Cmaj7, G6, with a sparse melody on top */
+  var CH = [[220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [261.63, 329.63, 392.0, 493.88], [196.0, 246.94, 293.66, 329.63]];
+  var ARP = [0, 2, 1, 3, 2, 1, 3, 2];
+  var MEL = [
+    [659.25, 0, 0, 0, 587.33, 0, 523.25, 0],
+    [523.25, 0, 0, 0, 659.25, 0, 0, 0],
+    [783.99, 0, 0, 659.25, 0, 0, 587.33, 0],
+    [587.33, 0, 0, 0, 523.25, 0, 0, 440.0]
+  ];
+
+  function audio() {
+    if (!AC) {
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+        musicGain = AC.createGain(); musicGain.gain.value = 0; musicGain.connect(master);
+        sfxGain = AC.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master);
+      } catch (e) { AC = null; }
+    }
+    if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function tone(f, t, d, type, v, dest, f2) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.05);
+  }
+  function seq(notes, gap, d, type, v) {
+    var t = AC.currentTime;
+    notes.forEach(function (f, i) { tone(f, t + i * gap, d, type, v, sfxGain); });
+  }
+  function sfx(name) {
+    if (!sfxOn || !audio()) return;
+    var t = AC.currentTime;
+    if (name === 'click') tone(660, t, 0.08, 'sine', 0.25, sfxGain);
+    else if (name === 'tick') tone(880, t, 0.06, 'square', 0.08, sfxGain);
+    else if (name === 'ok') seq([523.25, 659.25, 783.99], 0.07, 0.28, 'triangle', 0.3);
+    else if (name === 'bad') tone(220, t, 0.4, 'sawtooth', 0.16, sfxGain, 100);
+    else if (name === 'win') seq([523.25, 659.25, 783.99, 1046.5], 0.12, 0.45, 'triangle', 0.3);
+    else if (name === 'lose') seq([392.0, 329.63, 261.63], 0.2, 0.45, 'sine', 0.3);
+  }
+  function sched() {
+    if (!AC) return;
+    if (nextT < AC.currentTime) nextT = AC.currentTime + 0.05;
+    while (nextT < AC.currentTime + 0.9) {
+      var bar = Math.floor(nIdx / 8) % 4, ch = CH[bar], n = nIdx % 8;
+      tone(ch[ARP[n]], nextT, 1.1, 'triangle', 0.08, musicGain);
+      if (MEL[bar][n]) tone(MEL[bar][n], nextT, 1.6, 'sine', 0.07, musicGain);
+      if (n === 0) {
+        tone(ch[0] / 2, nextT, 3.2, 'sine', 0.16, musicGain);
+        tone(ch[1], nextT, 3.2, 'sine', 0.035, musicGain);
+        tone(ch[2], nextT, 3.2, 'sine', 0.03, musicGain);
+      }
+      if (n === 4) tone(ch[0] / 2 * 1.5, nextT, 1.4, 'sine', 0.08, musicGain);
+      nIdx++; nextT += 0.4;
+    }
+  }
+  function startMusic() {
+    if (!audio() || mTimer) return;
+    nextT = AC.currentTime + 0.1; nIdx = 0;
+    musicGain.gain.cancelScheduledValues(AC.currentTime);
+    musicGain.gain.setTargetAtTime(0.5, AC.currentTime, 0.6);
+    if (!noiseSrc) {
+      var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      noiseSrc = AC.createBufferSource(); noiseSrc.buffer = buf; noiseSrc.loop = true;
+      var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.5;
+      var ng = AC.createGain(); ng.gain.value = 0.05;
+      noiseSrc.connect(bp); bp.connect(ng); ng.connect(musicGain); noiseSrc.start();
+    }
+    mTimer = setInterval(sched, 200); sched();
+  }
+  function stopMusic() {
+    if (!AC) return;
+    musicGain.gain.cancelScheduledValues(AC.currentTime);
+    musicGain.gain.setTargetAtTime(0, AC.currentTime, 0.25);
+    clearInterval(mTimer); mTimer = null;
+  }
+  function setMusic(on) {
+    musicOn = on; sfxOn = on;
+    $('snd').setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) startMusic(); else stopMusic();
+  }
+  function unlock() { if (audio() && musicOn) startMusic(); }
+  document.addEventListener('visibilitychange', function () {
+    if (!AC) return;
+    try { if (document.hidden) AC.suspend(); else AC.resume(); } catch (e) {}
+  });
+
+  /* ---------- per-question timer ---------- */
+  var tLimit = 20000, tLeft = 20000, tLast = 0, tRaf = 0, tSec = 99;
+  function tickFrame(now) {
+    tLeft -= now - tLast; tLast = now;
+    if (tLeft <= 0) { tLeft = 0; paintTimer(); tRaf = 0; return answer(null); }
+    paintTimer();
+    tRaf = requestAnimationFrame(tickFrame);
+  }
+  function paintTimer() {
+    $('tbar').style.transform = 'scaleX(' + (tLeft / tLimit) + ')';
+    var sec = Math.ceil(tLeft / 1000);
+    $('tsec').textContent = sec;
+    $('timer').classList.toggle('low', tLeft <= 5000);
+    if (sec !== tSec) { tSec = sec; if (sec <= 5 && sec > 0 && !answered) sfx('tick'); }
+  }
+  function startTimer() {
+    stopTimer(); tLeft = tLimit; tSec = 99; paintTimer();
+    tLast = performance.now(); tRaf = requestAnimationFrame(tickFrame);
+  }
+  function stopTimer() { if (tRaf) cancelAnimationFrame(tRaf); tRaf = 0; }
+  document.addEventListener('visibilitychange', function () {
+    if (answered || $('play').hidden) return;
+    if (document.hidden) stopTimer();
+    else if (!tRaf && tLeft > 0) { tLast = performance.now(); tRaf = requestAnimationFrame(tickFrame); }
+  });
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function isLetter(ch) { return !!ch && /[Ա-և]/.test(ch); }
+
+  function renderSentence(q, mark) {
+    var el = $('sentence'); el.textContent = '';
+    var ranges = [];
+    if (mark) {
+      q.k.forEach(function (key) {
+        var from = 0, p;
+        while ((p = q.t.indexOf(key, from)) !== -1) {
+          if (!isLetter(q.t[p - 1]) && !isLetter(q.t[p + key.length])) { ranges.push([p, p + key.length]); break; }
+          from = p + 1;
+        }
+      });
+      ranges.sort(function (x, y) { return x[0] - y[0]; });
+    }
+    var pos = 0;
+    ranges.forEach(function (r) {
+      if (r[0] < pos) return;
+      el.appendChild(document.createTextNode(q.t.slice(pos, r[0])));
+      var m = document.createElement('mark'); m.textContent = q.t.slice(r[0], r[1]); el.appendChild(m);
+      pos = r[1];
+    });
+    el.appendChild(document.createTextNode(q.t.slice(pos)));
+  }
+
+  function drawHearts(pop) {
+    var h = $('hearts'); h.textContent = '';
+    for (var i = 0; i < 3; i++) {
+      var s = document.createElement('span'); s.textContent = '♥';
+      if (i >= lives) s.className = 'off' + (i === pop ? ' pop' : '');
+      h.appendChild(s);
+    }
+  }
+
+  function show(which) {
+    ['play', 'end'].forEach(function (id) { $(id).hidden = id !== which; });
+    enter($(which));
+    var inGame = which === 'play';
+    $('bar').hidden = !inGame; $('prog').hidden = !inGame;
+  }
+
+  function load() {
+    var q = qs[idx]; answered = false;
+    renderSentence(q, false);
+    var se = $('sentence'); se.classList.remove('swap'); void se.offsetWidth; se.classList.add('swap');
+    $('num').textContent = idx + 1; $('total').textContent = qs.length;
+    $('progbar').style.width = (idx / qs.length * 100) + '%';
+    $('answers').hidden = false; $('fb').hidden = true;
+    drawHearts();
+    startTimer();
+  }
+
+  var wrong = [], retry = false;
+  function start(list) {
+    retry = Array.isArray(list);
+    qs = retry ? shuffle(list) : shuffle(POOL).slice(0, count);
+    idx = 0; lives = 3; score = 0; wrong = [];
+    $('score').textContent = 0;
+    show('play'); load();
+  }
+
+  function answer(a) {
+    if (answered) return; answered = true; stopTimer();
+    var q = qs[idx], ok = a === q.a;
+    if (ok) score++; else { lives--; wrong.push(q); }
+    $('score').textContent = score; drawHearts(ok ? -1 : lives);
+    if (ok) {
+      sfx('ok'); pulse(); bump($('score'));
+      var r = $('play').getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + 70, 28);
+    } else { sfx('bad'); shake(); }
+    renderSentence(q, true);
+    var v = $('verdict');
+    v.textContent = ok ? 'Ճիշտ է։' : (a === null ? 'Ժամանակը սպառվեց։' : 'Սխալ է։');
+    v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    var why = $('why'); why.textContent = '';
+    var tag = document.createElement('span'); tag.className = 'tag ' + q.a; tag.textContent = NAME[q.a];
+    why.appendChild(tag); why.appendChild(document.createTextNode(' ' + q.w));
+    $('answers').hidden = true; $('fb').hidden = false;
+    $('next').textContent = (lives <= 0 || idx === qs.length - 1) ? 'Արդյունքը' : 'Հաջորդը';
+    $('next').focus();
+  }
+
+  function next() {
+    if (lives <= 0 || idx === qs.length - 1) return finish();
+    idx++; load();
+  }
+
+  function finish() {
+    stopTimer();
+    $('progbar').style.width = '100%';
+    if (!retry && score > best) {
+      best = score;
+      try { localStorage.setItem('syntax-best', String(best)); } catch (e) {}
+    }
+    var done = idx === qs.length - 1 && lives > 0;
+    var ratio = score / qs.length, title;
+    if (lives <= 0) title = 'Կյանքերը վերջացան';
+    else if (ratio >= 0.9) title = 'Գերազանց։';
+    else if (ratio >= 0.7) title = 'Լավ արդյունք։';
+    else title = 'Արժե ևս մի փորձ անել։';
+    $('etitle').textContent = title;
+    $('etext').textContent = 'Ճիշտ պատասխաններ՝ ' + score + ' (' + (done ? qs.length : idx + 1) + ' հարցից)։ Լավագույն արդյունքը՝ ' + best + '։';
+    var ml = $('mlist'); ml.textContent = '';
+    if (wrong.length) {
+      var hd = document.createElement('h2'); hd.textContent = 'Սխալներ (' + wrong.length + ')'; ml.appendChild(hd);
+      wrong.forEach(function (w, i) {
+        var it = document.createElement('div'); it.className = 'mitem'; it.style.animationDelay = (i * 0.06) + 's';
+        var s = document.createElement('p'); s.className = 'ms'; s.textContent = w.t;
+        var p = document.createElement('p');
+        var tg = document.createElement('span'); tg.className = 'tag ' + w.a; tg.textContent = NAME[w.a];
+        p.appendChild(tg);
+        var m = document.createElement('p'); m.className = 'mw'; m.textContent = w.w;
+        it.appendChild(s); it.appendChild(p); it.appendChild(m); ml.appendChild(it);
+      });
+    }
+    ml.hidden = !wrong.length; $('retry').hidden = !wrong.length;
+    show('end'); $('again').focus();
+    var good = lives > 0 && ratio >= 0.7;
+    sfx(good ? 'win' : 'lose');
+    if (good) setTimeout(confetti, 250);
+  }
+
+  $('snd').addEventListener('click', function () { audio(); setMusic(!musicOn); });
+  $('retry').addEventListener('click', function () { sfx('click'); start(wrong.slice()); });
+  $('again').addEventListener('click', function () { sfx('click'); start(); });
+  $('next').addEventListener('click', next);
+  $('answers').addEventListener('click', function (e) {
+    var b = e.target.closest('.ans'); if (b) answer(b.dataset.a);
+  });
+  document.addEventListener('keydown', function (e) {
+    if ($('play').hidden) return;
+    if (!answered) { if (e.key === '1') answer(C); else if (e.key === '2') answer(S); }
+  });
+
+  /* Browsers allow sound only after a tap or key press, so the music starts on the first one. */
+  function firstGesture() {
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.removeEventListener(ev, firstGesture, true); });
+    unlock();
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, firstGesture, true); });
+
+  start();
+})();
+</script>
+
+</body></html>

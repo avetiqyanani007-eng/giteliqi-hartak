@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Լևոնի գիշերը թատրոնում</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;700&display=swap">
+<style>
+:root{--bg:#2a0a14;--panel:#3b1220;--ink:#f6e9d2;--muted:#c9a9a0;--gold:#e0b25a;--ok:#7fc99a;--bad:#ff8a7a;--line:#6b2a3a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4e6d8;--panel:#fff6ec;--ink:#3a0f1c;--muted:#7a4a50;--gold:#9a6a10;--ok:#1f7a45;--bad:#b3261e;--line:#d8b9a6;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f4e6d8;--panel:#fff6ec;--ink:#3a0f1c;--muted:#7a4a50;--gold:#9a6a10;--ok:#1f7a45;--bad:#b3261e;--line:#d8b9a6;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Serif Armenian",Georgia,serif;line-height:1.6;
+background-image:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.12) 46px 52px)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.2;margin:0 0 6px;color:var(--gold)}
+.sub{color:var(--muted);margin:0 0 22px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.hearts{font-size:1.5rem;letter-spacing:4px;margin-bottom:12px;min-height:2rem}
+.prog{color:var(--muted);font-size:.95rem}
+h2{font-size:1.25rem;margin:4px 0 12px;color:var(--gold)}
+p{margin:0 0 14px}
+.opts{display:grid;gap:10px;margin-top:14px}
+button{font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer}
+button:hover:not(:disabled){background:rgba(224,178,90,.15)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ok{border-color:var(--ok);background:rgba(127,201,154,.18)}
+button.bad{border-color:var(--bad);background:rgba(255,138,122,.18)}
+button:disabled{cursor:default}
+.go{background:var(--gold);color:#2a0a14;font-weight:700;text-align:center;margin-top:16px;width:100%}
+.go:hover:not(:disabled){background:var(--gold);filter:brightness(1.1)}
+.fb{min-height:1.6em;margin-top:14px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.end{font-size:3rem;margin:0}
+blockquote{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(224,178,90,.1);border-radius:0 8px 8px 0}
+.story{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.stage{animation:rise .5s ease}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Լևոնի գիշերը թատրոնում</h1>
+<p class="sub">Օգնիր Լևոնին անցնել Մադրիդի գիշերը։</p>
+<div class="stage" id="stage"></div>
+</main>
+<script>
+var Q=[
+{t:"Փուլ 1. Փակ դուռը",s:"Անձրևոտ գիշեր է։ Լևոնը կանգնած է թատրոնի փակ դռան առաջ։ Պահակը կբացի դուռը, եթե ճիշտ որոշես նախադասության տեսակը։",x:"Հալածանքն ու ներքին վիշտը ներգործում են վարսավիրի վրա այնչափ, որ սրտի դառնությունը օղու մեջ անգամ չի կարողանում խեղդել։",q:"Ի՞նչ նախադասություն է սա։",o:["Պարզ","Համադասական","Ստորադասական"],a:2,e:"Երկրորդ մասը կախված է առաջինից և կապվում է «որ» շաղկապով։ Սա ստորադասական է։"},
+{t:"Փուլ 2. Մութ միջանցք",s:"Դուռը ճռռաց։ Միջանցքի պատերին Բարբինիի պաստառներն են, իսկ ծայրում լույս է երևում։",x:"…այնչափ, որ սրտի դառնությունը օղու մեջ անգամ չի կարողանում խեղդել։",q:"«Որ»-ով սկսվող ստորադաս մասն ի՞նչ իմաստ ունի։",o:["Ժամանակի","Հետևանքի","Պայմանի"],a:1,e:"Վիշտն այնքան ուժեղ է, որ արդյունքում օղին էլ չի օգնում։ Դա հետևանքի ստորադաս է։"},
+{t:"Փուլ 3. Լույսերը մարում են",s:"Լևոնը մտնում է դահլիճ։ Վարագույրը դեռ փակ է, բոլորը շշուկով խոսում են։",x:"Երբ բեմի վրա երևաց երգչուհի Բարբինին, Լևոնը գլուխը բարձրացրեց և ամենից առաջ ծափահարեց։",q:"«Երբ բեմի վրա երևաց երգչուհի Բարբինին» ստորադաս մասն ի՞նչ տեսակի է։",o:["Տեղի","Պատճառի","Ժամանակի"],a:2,e:"Հարցը՝ ե՞րբ ծափահարեց Լևոնը։ Պատասխանը՝ երբ երևաց Բարբինին։ Դա ժամանակի ստորադաս է։"},
+{t:"Փուլ 4. Առաջին ծափը",s:"Ծափի ձայնը թռչում է դահլիճով մեկ։ Մի կին շրջվում է Լևոնի կողմը։ Նա պատրաստ է քեզ մի թակարդ հարց տալ։",x:"Լևոնը գլուխը բարձրացրեց և ամենից առաջ ծափահարեց։",q:"Այստեղ «և»-ը ի՞նչ է կապում։",o:["Երկու ինքնուրույն նախադասություն","Գլխավոր և ստորադաս մաս","Համասեռ ստորոգյալներ"],a:2,e:"Ենթական մեկն է՝ Լևոնը, ստորոգյալները՝ երկուսը (բարձրացրեց, ծափահարեց)։ Սա մեկ նախադասություն է, այլ ոչ համադասական։"},
+{t:"Փուլ 5. Բարբինիի առաջին նոտան",s:"Նվագախումբը լռում է։ Բարբինին շունչ է քաշում։ Լևոնը մոռանում է ամեն ինչ։",x:"Վարագույրը բացվեց, և դահլիճը լռեց։",q:"Ի՞նչ նախադասություն է սա։",o:["Ստորադասական","Համադասական","Պարզ"],a:1,e:"Երկու մասերը հավասար են, ոչ մեկը մյուսից կախված չէ։ Նրանց կապում է «և» շաղկապը։ Սա համադասական է։"},
+{t:"Փուլ 6. Վշտի ստվերը",s:"Երգի ընթացքում Լևոնը հիշում է հալածանքը։ Սակայն ձայնը ավելի ուժեղ է։",x:"Լևոնը ուզում էր մոռանալ, բայց վիշտը չէր հեռանում։",q:"Ի՞նչ տեսակի համադասական է սա։",o:["Կապակցական","Հակադրական","Բաժանական"],a:1,e:"«Բայց» շաղկապը հակադրում է երկու միտք։ Դա հակադրական համադասական է։"},
+{t:"Փուլ 7. Անվիճելի ճշմարտությունը",s:"Ընդմիջման ժամանակ Լևոնը անցնում է բուֆետի կողքով և հասկանում է, թե ինչ է իրեն պետք։",x:"Անվիճելի էր, որ նա շուտով կհրաժարվեր կյանքի բոլոր բարիքներից, քան թատրոնից։",q:"«Որ»-ով սկսվող ստորադաս մասն ի՞նչ տեսակի է։",o:["Նպատակի","Ենթակայական","Տեղի"],a:1,e:"Ի՞նչն էր անվիճելի։ «Որ նա… կհրաժարվեր»։ Ստորադասը պատասխանում է ենթակայի հարցին, ուրեմն ենթակայական է։"},
+{t:"Բոնուս փուլ 🌟",s:"Վերջին երգից հետո Բարբինին խոնարհվում է։ Լևոնը վարդեր է նետում բեմ։ Եվ վերջին հարցը, որը կվճռի գիշերվա ավարտը։",x:"Վիշտ և բերկրություն, փոթորիկ ու մեղմ թախիծ խառնվել էին «Մադրիդի շրջմոլիկի» մեջ։",q:"Ի՞նչ նախադասություն է սա։",o:["Համադասական","Ստորադասական","Պարզ՝ համասեռ ենթականերով"],a:2,e:"Ստորոգյալը մեկն է՝ «խառնվել էին»։ «Եվ» ու «ու» շաղկապները կապում են համասեռ ենթականեր, ոչ թե նախադասություններ։"}
+];
+var END={
+3:["🌹","Թատրոնի սիրահար","Լևոնը առաջին շարքում է և ծափահարում է ամենաբարձր։ Վիշտը չի անհետացել, բայց երաժշտության մեջ այն դարձել է գեղեցկություն։"],
+2:["🎭","Գիշերային հյուր","Լևոնը հասցրեց թատրոն, բայց կեսից հեռացավ։ Վիշտը մնաց, բայց հույսի կայծ հայտնվեց։"],
+1:["🌧️","Շրջմոլիկ","Լևոնը մնաց օղու և մենության մեջ, բայց Բարբինիի ձայնը դեռ հնչում է նրա մտքում։"],
+0:["💔","Խաղն ավարտված է","Վարագույրը փակվեց։ Փորձիր նորից։"]};
+var st=document.getElementById("stage"),i,h,r,locked;
+function hearts(){return "❤️".repeat(h)+"🖤".repeat(3-h)}
+function shuf(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function start(){
+ i=-1;h=3;r=0;
+ st.innerHTML='<h2>🎬 Սկիզբ</h2><p>Մադրիդում երեկո է։ Լևոնը՝ վարսավիրը, հալածվում է, և սիրտը ծանր վշտով է լցված։ Թատրոնում այսօր հանդես է գալիս երգչուհի Բարբինին։</p><p>Լևոնի ճանապարհը թատրոն անցնում է նախադասությունների միջով։ Ամեն փուլում պետք է որոշես՝ նախադասությունը համադասական է, թե ստորադասական, ինչ շաղկապ կամ իմաստ ունի։</p><p>Ունես երեք սիրտ։ Սխալը մեկ սիրտ է խլում։ Ճիշտ պատասխանի համար Բարբինիին մեկ վարդ ես նետում 🌹։</p><button class="go" id="go">Սկսել խաղը</button>';
+ document.getElementById("go").onclick=next;
+}
+function next(){
+ i++;
+ if(i>=Q.length||h<=0)return finish();
+ var d=Q[i];locked=false;
+ st.innerHTML='<div class="hearts" aria-label="Սրտեր">'+hearts()+' <span class="prog">🌹 '+r+'</span></div><div class="prog">'+(i+1)+' / '+Q.length+'</div><h2>'+d.t+'</h2><p class="story">'+d.s+'</p><blockquote>'+d.x+'</blockquote><p><b>'+d.q+'</b></p><div class="opts" id="opts"></div><div class="fb" id="fb" aria-live="polite"></div>';
+ var box=document.getElementById("opts");
+ var idx=shuf(d.o.map(function(_,k){return k}));
+ idx.forEach(function(k){
+  var b=document.createElement("button");b.textContent=d.o[k];b.dataset.k=k;
+  b.onclick=function(){pick(k,b)};box.appendChild(b);
+ });
+}
+function pick(k,b){
+ if(locked)return;locked=true;
+ var d=Q[i],fb=document.getElementById("fb"),bs=document.querySelectorAll("#opts button");
+ bs.forEach(function(x){x.disabled=true;if(+x.dataset.k===d.a&&k!==d.a)x.classList.add("ok")});
+ if(k===d.a){r++;b.classList.add("ok");fb.className="fb ok";fb.textContent="Ճիշտ է։ 🌹 "+d.e}
+ else{b.classList.add("bad");h--;fb.className="fb bad";fb.textContent="Սխալ է։ "+d.e;
+  document.querySelector(".hearts").firstChild.textContent=hearts()+" "}
+ var n=document.createElement("button");n.className="go";
+ n.textContent=(h<=0||i===Q.length-1)?"Տեսնել ավարտը":"Շարունակել";
+ n.onclick=next;st.appendChild(n);n.focus();
+}
+function finish(){
+ var e=END[Math.max(0,Math.min(3,h))];
+ st.innerHTML='<p class="end">'+e[0]+'</p><h2>🏁 '+e[1]+'</h2><p>'+e[2]+'</p><p>Բարբինիին նետած վարդերը՝ <b>'+r+' / '+Q.length+'</b> 🌹</p><button class="go" id="again">Խաղալ նորից</button>';
+ document.getElementById("again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>

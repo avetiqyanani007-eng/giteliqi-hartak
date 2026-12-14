@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Համադասական և ստորադասական նախադասություններ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;700&display=swap">
+<style>
+:root{--bg:#2a0a14;--panel:#3b1220;--ink:#f6e9d2;--muted:#c9a9a0;--gold:#e0b25a;--ok:#7fc99a;--bad:#ff8a7a;--line:#6b2a3a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f4e6d8;--panel:#fff6ec;--ink:#3a0f1c;--muted:#7a4a50;--gold:#9a6a10;--ok:#1f7a45;--bad:#b3261e;--line:#d8b9a6;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Serif Armenian",Georgia,serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+h2{font-size:1.3rem;margin:0 0 12px;color:var(--gold)}
+blockquote{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--gold);font-size:1.1rem}
+p{margin:0 0 14px}
+.opts{display:grid;gap:10px}
+button{font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer}
+button:hover:not(:disabled){background:rgba(224,178,90,.15)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ok{border-color:var(--ok);background:rgba(127,201,154,.2)}
+button.bad{border-color:var(--bad);background:rgba(255,138,122,.2)}
+button:disabled{cursor:default}
+.go{background:var(--gold);color:#2a0a14;font-weight:700;text-align:center;margin-top:16px;width:100%}
+.go:hover:not(:disabled){background:var(--gold);filter:brightness(1.1)}
+.fb{margin-top:14px;font-weight:700}
+.hearts{font-size:1.4rem;letter-spacing:4px;margin-bottom:10px}
+.end{font-size:3rem;margin:0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main><div class="stage" id="stage"></div></main>
+<script>
+var Q=[
+{x:"Հալածանքն ու ներքին վիշտը ներգործում են վարսավիրի վրա այնչափ, որ սրտի դառնությունը օղու մեջ անգամ չի կարողանում խեղդել։",a:2},
+{x:"Երբ բեմի վրա երևաց երգչուհի Բարբինին, Լևոնը գլուխը բարձրացրեց և ամենից առաջ ծափահարեց։",a:2},
+{x:"Անվիճելի էր, որ նա շուտով կհրաժարվեր կյանքի բոլոր բարիքներից, քան թատրոնից։",a:2},
+{x:"Վիշտ և բերկրություն, փոթորիկ ու մեղմ թախիծ խառնվել էին «Մադրիդի շրջմոլիկի» մեջ։",a:0},
+{x:"Նույն վայրկյանին պար, նվագ ու ծիծաղ ընդհատվեցին, և բոլոր հայացքները դարձան դեպի պատանին։",a:1},
+{x:"Այժմ բոլոր արտիստները ճանաչում են նրան, բոլորին նա ծառայություններ է անում, և բոլորը սիրում են նրան յուր հեզության և աշխատասիրության համար։",a:1},
+{x:"Մյուս օրը լրագրերը գրում են այդ ծափահարությունների մասին, և ահա անծանոթ արտիստի հաջողությունն ապահով է։",a:1},
+{x:"Նա չէր նկատում իր ներկայությունը, քաղցր հնչյունների հեղեղով կլանված նյարդերը չէին զգում աշխարհի նյութականը։",a:1},
+{x:"Նա օրից-օր հալվում է մոմի պես, նրա կազմը նուրբ է, չի կարող դիմանալ այդ տեսակ ապրումների։",a:1},
+{x:"Պարտերն ակամա հափշտակվեց, և ամբողջ հինգ րոպե թատրոնը թնդում էր բուռն ծափահարություններից։",a:1},
+{x:"Անշուշտ Լևոնի մայրը սիրում էր որդուն, բայց չէր տեսնում յուր և նրա մեջ եղած վիհը։",a:1}
+];
+var O=["Պարզ","Համադասական","Ստորադասական"],st=document.getElementById("stage"),i,h,sc,locked;
+function hearts(){return "❤️".repeat(h)+"🖤".repeat(3-h)}
+function start(){
+ i=-1;h=3;sc=0;
+ st.innerHTML='<h2>Համադասական և ստորադասական նախադասություններ</h2><button class="go" id="go">Սկսել խաղը</button>';
+ document.getElementById("go").onclick=next;
+}
+function next(){
+ i++;
+ if(i>=Q.length||h<=0)return finish();
+ locked=false;
+ st.innerHTML='<div class="hearts" id="hs" aria-label="Սրտեր">'+hearts()+'</div><h2>Փուլ '+(i+1)+'</h2><blockquote>'+Q[i].x+'</blockquote><p>Ի՞նչ նախադասություն է սա։</p><div class="opts" id="opts"></div><div class="fb" id="fb" aria-live="polite"></div>';
+ var box=document.getElementById("opts");
+ O.forEach(function(t,k){
+  var b=document.createElement("button");b.textContent=t;b.dataset.k=k;
+  b.onclick=function(){pick(k,b)};box.appendChild(b);
+ });
+}
+function pick(k,b){
+ if(locked)return;locked=true;
+ var d=Q[i],fb=document.getElementById("fb"),bs=document.querySelectorAll("#opts button");
+ bs.forEach(function(x){x.disabled=true;if(+x.dataset.k===d.a)x.classList.add("ok")});
+ if(k===d.a){sc++;fb.className="fb ok";fb.textContent="Ճիշտ է։"}
+ else{b.classList.add("bad");h--;fb.className="fb bad";fb.textContent="Սխալ է։";document.getElementById("hs").textContent=hearts()}
+ var n=document.createElement("button");n.className="go";
+ n.textContent=(h<=0||i===Q.length-1)?"Տեսնել ավարտը":"Շարունակել";
+ n.onclick=next;st.appendChild(n);n.focus();
+}
+function finish(){
+ st.innerHTML='<div class="hearts">'+hearts()+'</div><h2>Ճիշտ պատասխաններ՝ '+sc+' / '+Q.length+'</h2><button class="go" id="again">Խաղալ նորից</button>';
+ document.getElementById("again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>

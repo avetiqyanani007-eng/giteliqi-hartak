@@ -114,3 +114,34 @@ body {
   .nav-text a { font-size: 1.15vw; }
   .feature { padding-left: 15%; }
 }
+
+/* Կրթական խաղերի գեղեցիկ դասավորություն */
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 650px;
+  margin: 25px auto;
+}
+
+.game-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 24px;
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  color: #24476b;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  transition: 0.2s;
+}
+
+.game-card:hover {
+  background: #edf4fb;
+  transform: translateY(-2px);
+}
